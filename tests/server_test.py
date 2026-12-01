@@ -11,18 +11,22 @@ def ok(c, m):
     print(('PASS ' if c else 'FAIL ') + m)
     if not c: fails.append(m)
 
-def http(method, path, body=None, token=None):
-    req = urllib.request.Request(U + 'api/' + path, method=method, data=None if body is None else json.dumps(body).encode(),
+def http(method, path, body=None, token=None, base=None):
+    req = urllib.request.Request((base or U) + 'api/' + path, method=method, data=None if body is None else json.dumps(body).encode(),
                                  headers={'content-type': 'application/json', **({'authorization': 'Bearer ' + token} if token else {})})
     try:
         with urllib.request.urlopen(req) as r: return r.status, json.loads(r.read() or b'{}')
     except urllib.error.HTTPError as e: return e.code, json.loads(e.read() or b'{}')
 
-srv = subprocess.Popen(['node', str(ROOT / 'tests' / 'dev-server.mjs'), str(PORT)], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+# Server 1: DEMO_MODE=1 (akun demo + Lupa Password mandiri). Server 2: mode produksi (bawaan, tanpa demo).
+U2 = f'http://localhost:{PORT + 1}/'
+srv = subprocess.Popen(['node', str(ROOT / 'tests' / 'dev-server.mjs'), str(PORT)], cwd=ROOT, env={**os.environ, 'DEMO_MODE': '1'}, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+srv2 = subprocess.Popen(['node', str(ROOT / 'tests' / 'dev-server.mjs'), str(PORT + 1)], cwd=ROOT, env={k: v for k, v in os.environ.items() if k != 'DEMO_MODE'}, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
 try:
-    for _ in range(100):
-        try: urllib.request.urlopen(U + 'api/config'); break
-        except Exception: time.sleep(0.2)
+    for base in (U, U2):
+        for _ in range(100):
+            try: urllib.request.urlopen(base + 'api/config'); break
+            except Exception: time.sleep(0.2)
 
     # ---------- API langsung ----------
     s, j = http('GET', 'config'); ok(s == 200 and j.get('server') is True, 'api/config menandai mode server')
@@ -114,9 +118,51 @@ try:
         A.set_viewport_size({'width': 360, 'height': 780})
         for r in ['dashboard', 'mesin-tambah', 'akun']:
             A.goto(U + '#' + r); A.wait_for_timeout(150); ok(A.evaluate('document.documentElement.scrollWidth') <= 361, f'mobile 360px {r}')
+
+        # ================= Mode produksi (tanpa DEMO_MODE) =================
+        print('--- mode produksi ---')
+        s, j = http('GET', 'config', base=U2); ok(s == 200 and j.get('demo') is False, 'produksi: demo nonaktif secara bawaan')
+        s, j = http('POST', 'lupa', {'username': 'operator'}, base=U2); ok(s == 403, 'produksi: lupa password mandiri dimatikan di server')
+        s, j = http('POST', 'login', {'username': 'maintenance', 'password': 'maint123'}, base=U2); t0 = j.get('token')
+        ok(s == 200 and j['user']['mustChange'] is True and len(j['users']) == 1, 'produksi: kata sandi awal → wajib ganti, daftar akun tidak dibuka')
+        s, j = http('GET', 'db', token=t0, base=U2); ok(s == 403 and j.get('code') == 'must_change', 'produksi: data terkunci sebelum kata sandi diganti')
+        s, j = http('POST', 'akun', {'nama': 'X', 'username': 'xx1', 'kataSandi': '123456', 'peran': 'Tim Maintenance'}, t0, base=U2); ok(s == 403, 'produksi: kelola akun terkunci sebelum ganti sandi')
+        P = b.new_context(viewport={'width': 1280, 'height': 900}).new_page(); Q = b.new_context(viewport={'width': 390, 'height': 800}).new_page()
+        for pg in (P, Q):
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            pg.on('console', lambda m: m.type == 'error' and 'Failed to load resource' not in m.text and errs.append(m.text))
+        def login2(pg, u, pw):
+            pg.goto(U2 + '#login'); pg.wait_for_selector('#lu'); pg.fill('#lu', u); pg.fill('#lp', pw); pg.click('#loginForm button[type=submit]'); pg.wait_for_timeout(700)
+        def gs(pg, a, b_, c):
+            pg.fill('#gs0', a); pg.fill('#gs1', b_); pg.fill('#gs2', c); pg.click('#sandiForm button[type=submit]'); pg.wait_for_timeout(700)
+        P.goto(U2); P.wait_for_selector('#loginForm'); t = txt(P)
+        ok('akun demo' not in t and 'maint123' not in t, 'produksi: halaman login tanpa akun demo')
+        P.goto(U2 + '#lupa-password'); P.wait_for_timeout(200); ok('hubungi tim maintenance' in txt(P) and P.query_selector('#lupaForm') is None, 'produksi: Lupa Password mengarahkan ke Tim Maintenance')
+        login2(P, 'maintenance', 'maint123'); ok(P.url.endswith('#ganti-sandi') and 'ganti kata sandi awal' in txt(P), 'produksi: login kata sandi awal → layar ganti kata sandi')
+        P.goto(U2 + '#dashboard'); P.wait_for_timeout(200); ok(P.url.endswith('#ganti-sandi'), 'produksi: menu lain tidak bisa dibuka sebelum ganti sandi')
+        gs(P, '', '', ''); ok('wajib diisi' in txt(P), 'ganti sandi kosong → error')
+        gs(P, 'maint123', 'abc123', 'abc124'); ok('konfirmasi kata sandi tidak sama' in txt(P), 'ganti sandi konfirmasi beda → error')
+        gs(P, 'salah99', 'RahasiaTM1', 'RahasiaTM1'); ok('kata sandi lama salah' in txt(P), 'ganti sandi lama salah → error')
+        gs(P, 'maint123', 'maint123', 'maint123'); ok('jangan memakai kata sandi awal' in txt(P), 'ganti sandi ke kata sandi awal ditolak')
+        gs(P, 'maint123', 'RahasiaTM1', 'RahasiaTM1'); t = txt(P)
+        ok(P.url.endswith('#dashboard') and 'kata sandi berhasil diganti' in t, 'ganti kata sandi awal → masuk dashboard')
+        P.wait_for_timeout(800); ok('tersinkron di semua perangkat' in txt(P), 'produksi: data tersinkron setelah ganti sandi')
+        s, _ = http('GET', 'db', token=t0, base=U2); ok(s == 401, 'token lama tidak berlaku setelah ganti sandi')
+        s, _ = http('POST', 'login', {'username': 'maintenance', 'password': 'maint123'}, base=U2); ok(s == 401, 'kata sandi awal tidak bisa dipakai lagi')
+        P.goto(U2 + '#akun'); P.wait_for_timeout(300)
+        rid = P.evaluate("[...document.querySelectorAll('[data-rs]')].find(b=>b.closest('tr').innerText.includes('operator')).dataset.rs")
+        P.click(f'[data-rs="{rid}"]'); P.fill('#rsForm [name=baru]', '123'); P.click('#rsForm button[type=submit]'); P.wait_for_timeout(300)
+        ok('minimal 6 karakter' in txt(P), 'atur ulang sandi terlalu pendek → error')
+        P.fill('#rsForm [name=baru]', 'OpBaru99'); P.click('#rsForm button[type=submit]'); P.wait_for_timeout(700)
+        ok('kata sandi berhasil diatur ulang' in txt(P), 'Tim Maintenance atur ulang kata sandi operator')
+        login2(Q, 'operator', 'OpBaru99'); ok(Q.url.endswith('#kerusakan'), 'operator login dengan sandi dari Tim Maintenance')
+        Q.goto(U2 + '#ganti-sandi'); Q.wait_for_timeout(200); gs(Q, 'OpBaru99', 'OpSendiri7', 'OpSendiri7')
+        ok('kata sandi berhasil diganti' in txt(Q), 'operator ganti kata sandi sendiri')
+        s, _ = http('POST', 'login', {'username': 'operator', 'password': 'OpSendiri7'}, base=U2); ok(s == 200, 'login dengan sandi baru operator')
+        P.reload(); P.wait_for_timeout(1200); ok(P.url.endswith('#akun') and 'kelola akun' in txt(P), 'produksi: muat ulang tetap login')
         b.close()
 finally:
-    srv.terminate()
+    srv.terminate(); srv2.terminate()
 print('ERRORS', errs); print('FAILS', fails)
 print('HASIL:', 'SEMUA LULUS' if not fails and not errs else 'ADA YANG GAGAL')
 sys.exit(1 if fails or errs else 0)

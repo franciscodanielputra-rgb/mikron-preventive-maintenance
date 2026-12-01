@@ -385,7 +385,7 @@ const Sync = {
   async start() {
     try {
       let r;
-      if (Api.on) { if (!Api.token || this.remote) return; r = HttpRemote; }
+      if (Api.on) { if (!Api.token || this.remote || (session && session.mustChange)) return; r = HttpRemote; }
       else {
         if (!(window.claude && typeof window.claude.use === 'function')) return;
         r = await window.claude.use('db'); if (!r) return;
@@ -695,7 +695,7 @@ function layout(route, body) {
       <button class="btn sm" id="logoutBtn">Keluar</button></div>
   </div></header>
   <main id="main">${body}</main>
-  <footer class="foot no-print"><span>Sistem pencatatan &amp; monitoring — tidak terhubung ke sensor/kontrol mesin CNC. Data kondisi berasal dari input pengguna.</span><span>${storageLabel()}${can('akun') ? ' · <button id="resetBtn">Kosongkan Semua Data</button>' : ''}</span></footer>`;
+  <footer class="foot no-print"><span>Sistem pencatatan &amp; monitoring — tidak terhubung ke sensor/kontrol mesin CNC. Data kondisi berasal dari input pengguna.</span><span>${storageLabel()}${Api.on ? ' · <a href="#ganti-sandi" style="color:inherit">Ganti kata sandi</a>' : ''}${can('akun') ? ' · <button id="resetBtn">Kosongkan Semua Data</button>' : ''}</span></footer>`;
 }
 
 function render() {
@@ -708,6 +708,12 @@ function render() {
     bindCommon();
     return;
   }
+  if (session.mustChange) { // mode server: kata sandi awal wajib diganti sebelum memakai aplikasi
+    if (r !== 'ganti-sandi') history.replaceState(null, '', '#ganti-sandi');
+    app.innerHTML = VIEWS['ganti-sandi'](true); VIEWS['ganti-sandi'].mount(true);
+    return;
+  }
+  if (r === 'ganti-sandi' && !Api.on) r = '';
   if (r === 'login' || r === 'lupa-password' || r === 'keluar' || !r || !VIEWS[r]) { history.replaceState(null, '', '#' + landing()); r = landing(); }
   let body;
   if (ROUTE_CAP[r] && !can(ROUTE_CAP[r])) body = viewDenied();
@@ -772,8 +778,10 @@ VIEWS.login.mount = () => {
       Api.call('POST', 'login', { username: u, password: p }).then(j => {
         ui.login = { u: '', err: '', field: '' };
         Api.token = j.token; db.AkunPengguna = j.users;
-        session = { userId: j.user.id, token: j.token }; Store.set(KEY_SES, JSON.stringify(session));
-        ui.navOpen = false; go(landing()); Sync.start();
+        session = { userId: j.user.id, token: j.token, ...(j.user.mustChange ? { mustChange: true } : {}) }; Store.set(KEY_SES, JSON.stringify(session));
+        ui.navOpen = false;
+        if (session.mustChange) { go('ganti-sandi'); return; }
+        go(landing()); Sync.start();
       }).catch(e => {
         L.err = e.code === 'unauthenticated' || e.field === 'bad_login' ? 'Login gagal. Username atau password salah. Coba lagi.' : e.message;
         L.field = 'p'; render(); $('#lp').focus();
@@ -792,6 +800,11 @@ VIEWS.login.mount = () => {
 };
 VIEWS['lupa-password'] = () => {
   const S = ui.lupa;
+  if (Api.on && !Api.demo) return `<div class="login-wrap"><div style="display:flex;flex-direction:column;align-items:center;width:100%"><div class="lcard"><i class="p1"></i><i class="p2"></i>
+    <div class="lhead">${logo(104)}<b>PT Mikron Presisi Indonesia</b><small>Lupa Password</small></div>
+    <p style="margin:0 0 10px;font-size:14px">Pemulihan kata sandi dilakukan oleh <b>Tim Maintenance</b>.</p>
+    <p class="small muted" style="margin:0 0 18px">Hubungi Tim Maintenance dan sebutkan username Anda. Kata sandi akan diatur ulang lewat menu Kelola Akun, lalu Anda dapat login dan menggantinya lewat tautan "Ganti kata sandi" di bagian bawah halaman.</p>
+    <a class="btn login" href="#login">Kembali ke Login</a></div></div></div>`;
   let inner;
   if (S.done) inner = `<div class="okmark">${ico.check}</div><h2 class="h-display" style="text-align:center;font-size:20px;text-transform:none;font-family:Inter,sans-serif">Kata sandi berhasil diperbarui</h2><p class="muted small" style="text-align:center">Silakan login dengan kata sandi baru untuk akun <b>${esc(S.u)}</b>.</p><button class="btn login" id="toLogin" type="button">Kembali ke Login</button>`;
   else if (S.step === 1) inner = `<p class="small muted" style="margin-top:-8px">Pemulihan kata sandi · Langkah 1 dari 2. Masukkan username akun Anda untuk verifikasi.</p>
@@ -809,6 +822,7 @@ VIEWS['lupa-password'] = () => {
 VIEWS['lupa-password'].mount = () => {
   const S = ui.lupa;
   if ($('#toLogin')) { $('#toLogin').onclick = () => { ui.lupa = { step: 1, u: '', err: '', done: false }; go('login'); }; return; }
+  if (!$('#lupaForm')) return;
   $('#lupaForm').onsubmit = e => {
     e.preventDefault();
     if (S.step === 1) {
@@ -843,6 +857,44 @@ VIEWS.keluar = () => `<div class="login-wrap"><div class="lcard" style="text-ali
   <div class="okmark">${ico.check}</div><h2 style="margin:0 0 6px;font-size:22px">Anda berhasil keluar</h2>
   <p class="muted small" style="margin:0 0 22px">Sesi Anda telah berakhir.<br>Silakan login kembali untuk mengakses aplikasi.</p>
   <a class="btn login" href="#login">Kembali ke Login</a></div></div>`;
+// Ganti kata sandi (mode server). forced = kata sandi awal wajib diganti sebelum memakai aplikasi.
+VIEWS['ganti-sandi'] = forced => {
+  const G = ui.form.sandi || { e: {}, err: '' }; ui.form.sandi = G;
+  const u = me(), f = forced ? '' : takeFlash();
+  const field = (id, label, hint) => `<div class="fld"${forced ? '' : ' style="margin-top:12px"'}><label for="${id}">${label}</label><input class="inp ${G.e[id] ? 'err' : ''}" id="${id}" type="password" autocomplete="${id === 'gs0' ? 'current-password' : 'new-password'}">${G.e[id] ? `<div class="ferr">${esc(G.e[id])}</div>` : hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
+  const form = `<form id="sandiForm" novalidate${forced ? ' class="lcard"' : ''}>${forced ? '<i class="p1"></i><i class="p2"></i>' : ''}
+    ${forced ? `<div class="lhead">${logo(104)}<b>PT Mikron Presisi Indonesia</b><small>Ganti kata sandi awal</small></div>
+      <p class="small muted" style="margin:-8px 0 14px">Akun <b>${esc(u.username)}</b> masih memakai kata sandi awal. Demi keamanan, buat kata sandi baru sebelum melanjutkan.</p>` : ''}
+    ${G.err ? `<div class="ferr" role="alert" style="margin-bottom:10px">${esc(G.err)}</div>` : ''}
+    ${field('gs0', 'Kata sandi lama')}${field('gs1', 'Kata sandi baru', 'Minimal 6 karakter.')}${field('gs2', 'Ulangi kata sandi baru')}
+    <button class="btn ${forced ? 'login' : 'pri mt'}" type="submit">Simpan kata sandi</button>
+    ${forced ? '<div style="text-align:center;margin-top:12px"><button type="button" class="lnk" id="gsOut">Keluar</button></div>' : ''}</form>`;
+  if (forced) return `<div class="login-wrap"><div style="display:flex;flex-direction:column;align-items:center;width:100%">${form}</div></div>`;
+  return head('Akun / Ganti kata sandi', 'Ganti kata sandi') + f + `<div class="card" style="max-width:460px">${form}</div>`;
+};
+VIEWS['ganti-sandi'].mount = forced => {
+  if (forced) $('#gsOut').onclick = logout;
+  $('#sandiForm').onsubmit = e => {
+    e.preventDefault();
+    const a = $('#gs0').value, b = $('#gs1').value, c = $('#gs2').value, G = ui.form.sandi = { e: {}, err: '' };
+    if (!a) G.e.gs0 = 'Kata sandi lama wajib diisi.';
+    if (!b) G.e.gs1 = 'Kata sandi baru wajib diisi.'; else if (b.length < 6) G.e.gs1 = 'Kata sandi minimal 6 karakter.';
+    if (!c) G.e.gs2 = 'Ulangi kata sandi baru.'; else if (b && c !== b) G.e.gs2 = 'Konfirmasi kata sandi tidak sama.';
+    if (Object.keys(G.e).length) { G.err = 'Data belum lengkap — periksa kolom yang ditandai.'; render(); return; }
+    const btn = $('#sandiForm button[type=submit]'); btn.disabled = true;
+    Api.call('POST', 'sandi', { lama: a, baru: b }).then(j => {
+      ui.form.sandi = null; Api.token = j.token; db.AkunPengguna = j.users;
+      const wasForced = session.mustChange;
+      session = { userId: j.user.id, token: j.token }; Store.set(KEY_SES, JSON.stringify(session));
+      const done = () => { flash('ok', 'Kata sandi berhasil diganti', 'Gunakan kata sandi baru saat login berikutnya.'); render(); };
+      if (wasForced) { history.replaceState(null, '', '#' + landing()); render(); Sync.start().then(done); } else done();
+    }).catch(err => {
+      ui.form.sandi = { e: err.field === 'lama' ? { gs0: err.message } : err.field === 'baru' ? { gs1: err.message } : {}, err: err.field === 'lama' || err.field === 'baru' ? '' : err.message };
+      render();
+    });
+  };
+  $('#gs0').focus();
+};
 async function logout() {
   session = null; await Store.del(KEY_SES);
   if (Api.on) { // data server tidak ditinggalkan di perangkat setelah keluar
@@ -1586,9 +1638,17 @@ VIEWS.akun = () => {
     <div class="mt">${fld('Kata sandi', `<input class="inp ${F.e.kataSandi ? 'err' : ''}" name="kataSandi" type="password" value="${esc(F.v.kataSandi)}">`, F.e.kataSandi, true, 'Minimal 6 karakter')}</div>
     <div class="mt">${fld('Peran', `<select class="inp ${F.e.peran ? 'err' : ''}" name="peran">${opts(Object.values(ROLE), F.v.peran, '— Pilih peran —')}</select>`, F.e.peran, true)}</div>
     <div class="row mt"><button class="btn pri" type="submit">Simpan akun</button><button class="btn" type="button" id="aReset">Kosongkan</button></div></form>
-  <div class="card"><h2>Daftar akun</h2>${table([{ t: 'Nama' }, { t: 'Username' }, { t: 'Peran' }, { t: 'Aksi' }], db.AkunPengguna.map(a => `<tr><td><b>${esc(a.nama || '—')}</b></td><td class="mono small">${esc(a.username)}${a.id === me().id ? ' <span class="badge b-grey b-plain">Anda</span>' : ''}</td><td>${esc(a.peran)}</td><td>${a.id === me().id ? '<span class="small muted">—</span>' : `<button class="lnk" data-del="${a.id}">Hapus</button>`}</td></tr>`))}
-  <p class="small muted" style="margin:8px 0 0">Akun yang sedang dipakai tidak dapat dihapus. Minimal satu akun Tim Maintenance harus tersisa.</p></div></div>`;
+  <div class="card"><h2>Daftar akun</h2>${table([{ t: 'Nama' }, { t: 'Username' }, { t: 'Peran' }, { t: 'Aksi' }], db.AkunPengguna.map(a => `<tr><td><b>${esc(a.nama || '—')}</b></td><td class="mono small">${esc(a.username)}${a.id === me().id ? ' <span class="badge b-grey b-plain">Anda</span>' : ''}</td><td>${esc(a.peran)}</td><td>${a.id === me().id ? '<span class="small muted">—</span>' : `<button class="lnk" data-del="${a.id}">Hapus</button>${Api.on ? ` · <button class="lnk" data-rs="${a.id}">Atur ulang sandi</button>` : ''}`}</td></tr>`))}
+  <p class="small muted" style="margin:8px 0 0">Akun yang sedang dipakai tidak dapat dihapus. Minimal satu akun Tim Maintenance harus tersisa.${Api.on ? ' Kata sandi sendiri diganti lewat tautan "Ganti kata sandi" di bagian bawah halaman.' : ''}</p>
+  ${resetForm()}</div></div>`;
 };
+function resetForm() {
+  const R = ui.form.rs; if (!R || !Api.on) return '';
+  const a = userById(R.id); if (!a) return '';
+  return `<form id="rsForm" class="mt" novalidate style="border-top:1px solid var(--line);padding-top:14px"><div class="lbl">Atur ulang kata sandi · ${esc(a.username)}</div>
+    ${fld('Kata sandi baru', `<input class="inp ${R.err ? 'err' : ''}" name="baru" type="password" autocomplete="new-password">`, R.err, true, 'Minimal 6 karakter. Sampaikan ke pemilik akun secara langsung.')}
+    <div class="row mt"><button class="btn pri" type="submit">Simpan kata sandi</button><button class="btn" type="button" id="rsCancel">Batal</button></div></form>`;
+}
 VIEWS.akun.mount = () => {
   $('#aReset').onclick = () => { ui.form.akun = null; render(); };
   $('#aForm').onsubmit = e => {
@@ -1613,6 +1673,20 @@ VIEWS.akun.mount = () => {
     db.AkunPengguna.push({ id: nextId('AkunPengguna'), ...v }); save(); ui.form.akun = null;
     flash('ok', 'Akun berhasil ditambahkan', `${v.nama} (${v.username}) · ${v.peran}. Akun dapat langsung digunakan untuk login.`); render(); window.scrollTo(0, 0);
   };
+  $$('[data-rs]').forEach(b => b.onclick = () => { ui.form.rs = { id: +b.dataset.rs, err: '' }; render(); $('#rsForm [name=baru]').focus(); });
+  if ($('#rsForm')) {
+    $('#rsCancel').onclick = () => { ui.form.rs = null; render(); };
+    $('#rsForm').onsubmit = e => {
+      e.preventDefault(); if (!guard('akun')) return;
+      const R = ui.form.rs, a = userById(R.id), baru = e.target.baru.value;
+      if (!baru) { R.err = 'Kata sandi baru wajib diisi.'; return render(); }
+      if (baru.length < 6) { R.err = 'Kata sandi minimal 6 karakter.'; return render(); }
+      Api.call('POST', 'sandi', { id: R.id, baru }).then(j => {
+        db.AkunPengguna = j.users; ui.form.rs = null;
+        flash('ok', 'Kata sandi berhasil diatur ulang', `Akun ${a.username} dapat login dengan kata sandi baru. Sesi lama akun ini otomatis berakhir.`); render(); window.scrollTo(0, 0);
+      }).catch(err => { R.err = err.message; render(); });
+    };
+  }
   $$('[data-del]').forEach(b => b.onclick = () => {
     const a = userById(+b.dataset.del); if (!a) return;
     if (a.peran === ROLE.TM && db.AkunPengguna.filter(x => x.peran === ROLE.TM).length <= 1) { flash('bad', 'Akun tidak dapat dihapus', 'Minimal satu akun Tim Maintenance harus tersisa.'); render(); return; }
@@ -1650,7 +1724,7 @@ async function boot() {
     let s = null; try { s = JSON.parse(await Store.get(KEY_SES) || 'null'); } catch (e) {}
     if (s && s.token) {
       Api.token = s.token;
-      try { const j = await Api.call('GET', 'me'); db.AkunPengguna = j.users; session = { userId: j.user.id, token: s.token }; }
+      try { const j = await Api.call('GET', 'me'); db.AkunPengguna = j.users; session = { userId: j.user.id, token: s.token, ...(j.user.mustChange ? { mustChange: true } : {}) }; }
       catch (e) { if (e.code === 'unauthenticated') { Api.token = null; await Store.del(KEY_SES); } else if (userById(s.userId)) session = s; }
     }
   } else {

@@ -22,14 +22,16 @@ Spesifikasi lengkap ada di **`CLAUDE.md`**.
 | Operator Mesin | operator | oper123 |
 | Manager Produksi | manager | mgr123 |
 
-Di mode server, akun awal dibuat otomatis di database saat pertama kali dipakai (password di-hash).
+Di mode server, akun awal dibuat otomatis di database saat pertama kali dipakai (password di-hash). Karena kata sandi awal tertulis di sini, **setiap akun awal wajib mengganti kata sandinya saat login pertama**, dan kata sandi awal tidak bisa dipakai lagi. Lakukan segera setelah deploy.
+
+Lupa kata sandi: hubungi Tim Maintenance, yang dapat mengatur ulang kata sandi lewat **Kelola Akun → Atur ulang sandi**. Setiap pengguna dapat mengganti kata sandinya lewat tautan **Ganti kata sandi** di bagian bawah halaman.
 
 ## Deploy (GitHub + Vercel + Neon)
 
 1. Import repo ini di Vercel (Framework preset: **Other**, tanpa build command).
 2. Di proyek Vercel → **Storage** → tambahkan database **Neon** (mengisi `DATABASE_URL` otomatis).
 3. Tambahkan environment variable `AUTH_SECRET` (string acak minimal 32 karakter).
-4. Opsional: `DEMO_MODE=0` untuk menyembunyikan akun demo dan mematikan Lupa Password mandiri.
+4. Opsional: `DEMO_MODE=1` untuk mode demo (akun demo di halaman login dan Lupa Password mandiri seperti di laporan). Tanpa variabel ini, website berjalan dalam mode produksi.
 5. Deploy ulang. Tabel database dibuat otomatis pada permintaan pertama.
 
 Setiap push ke branch `main` akan di-deploy ulang otomatis oleh Vercel.
@@ -59,6 +61,6 @@ Hasil akhir keduanya harus `HASIL: SEMUA LULUS`.
 
 ## Penting
 
-- Selama `DEMO_MODE=1` (bawaan), akun demo tampil di halaman login dan Lupa Password cukup memakai username — cocok untuk demo/penilaian, bukan untuk data sungguhan.
+- Bila `DEMO_MODE=1`, akun demo tampil di halaman login dan Lupa Password cukup memakai username — cocok untuk demo/penilaian, bukan untuk data sungguhan.
 - ID data baru masih `max(id)+1` di browser; bila dua perangkat menyimpan data di tabel yang sama pada detik yang sama, salah satunya bisa tertimpa.
 - Foto bukti hanya disimpan nama dan ukurannya.

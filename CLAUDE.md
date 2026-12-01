@@ -76,7 +76,9 @@ Satu file `index.html` self-contained, tanpa backend dan tanpa build step.
 | Artifact Claude | `window.claude` ada | Di klien | Capability `db` |
 | Lokal | File dibuka langsung / server statis | Di klien | Tidak ada (localStorage) |
 
-**Backend `api/` (mode server):** `_lib.js` (koneksi Neon, hash, token, `CAPS` server), `config.js`, `login.js`, `me.js`, `lupa.js`, `akun.js` (khusus TM), `db.js`. Tabel Postgres: `"AkunPengguna"` (atribut ERD; `kataSandi` berisi hash) dan `pm_docs(col, doc, body jsonb, updated_at)` dengan struktur koleksi/dokumen yang sama seperti `db` artifact. Hak tulis per tabel dicek di server: Mesin=TM (Operator hanya boleh mengubah `conditionStatus` saat lapor kerusakan), PengecekanHarian/Oli/Preventive=TM, CatatKerusakanMesin=TM+OP, LihatLaporan=TM+MP. Variabel lingkungan: `DATABASE_URL` (dari integrasi Neon), `AUTH_SECRET` (≥16 karakter), `DEMO_MODE` (default `1`; `0` = sembunyikan kotak akun demo dan matikan Lupa Password mandiri). Saat logout, cache data di browser dihapus. Uji lokal: `tests/dev-server.mjs` (PGlite menggantikan Neon) + `tests/server_test.py`.
+**Backend `api/` (mode server):** `_lib.js` (koneksi Neon, hash, token, `CAPS` server), `config.js`, `login.js`, `me.js`, `lupa.js`, `akun.js` (khusus TM), `sandi.js` (ganti kata sandi sendiri; TM atur ulang kata sandi akun lain), `db.js`.
+
+**Mode produksi (bawaan server, `DEMO_MODE` tidak diisi):** tanpa kotak akun demo; halaman Lupa Password berisi arahan menghubungi Tim Maintenance (TM mengatur ulang lewat Kelola Akun → "Atur ulang sandi"); akun yang masih memakai kata sandi awal (`maint123` dst.) wajib ganti kata sandi di layar `#ganti-sandi` sebelum bisa membuka menu apa pun (token bertanda `mc`, semua API data menolak `must_change`); kata sandi awal tidak boleh dipakai lagi; tautan "Ganti kata sandi" di footer untuk semua peran. Tabel Postgres: `"AkunPengguna"` (atribut ERD; `kataSandi` berisi hash) dan `pm_docs(col, doc, body jsonb, updated_at)` dengan struktur koleksi/dokumen yang sama seperti `db` artifact. Hak tulis per tabel dicek di server: Mesin=TM (Operator hanya boleh mengubah `conditionStatus` saat lapor kerusakan), PengecekanHarian/Oli/Preventive=TM, CatatKerusakanMesin=TM+OP, LihatLaporan=TM+MP. Variabel lingkungan: `DATABASE_URL` (dari integrasi Neon), `AUTH_SECRET` (≥16 karakter), `DEMO_MODE` (bawaan kosong = produksi; `1` = tampilkan akun demo dan Lupa Password mandiri seperti di laporan). Saat logout, cache data di browser dihapus. Uji lokal: `tests/dev-server.mjs` (PGlite menggantikan Neon) + `tests/server_test.py`.
 
 **Batasan lingkungan artifact Claude:** `window.print`, `alert/confirm`, dan `<a download>` diblokir di frame artifact. Karena itu dialog konfirmasi dibuat sendiri (modal), dan unduhan memakai capability `downloads`.
 
@@ -264,12 +266,13 @@ Semua penyimpangan dari laporan di bawah ini diputuskan bersama pengguna.
 
 | Tanggal | Versi | Perubahan |
 | --- | --- | --- |
+| 01/12/2026 | 4.1 | Website live memakai mode produksi (atas permintaan pengguna: tanpa demo): akun demo disembunyikan, wajib ganti kata sandi awal, ganti kata sandi sendiri, TM atur ulang kata sandi, Lupa Password → hubungi TM |
 | 01/12/2026 | 4 | Hosting GitHub + Vercel + Neon: backend `api/`, login & hak akses dicek di server, kata sandi di-hash, token sesi batal saat kata sandi diganti, `DEMO_MODE`, uji `tests/server_test.py` |
 | 27/11/2026 | 3 | Nama "PT Mikron Presisi Indonesia" (tanpa singkatan MPI), semua data dikosongkan kecuali akun, logo vektor baru dari foto, akses HP (header ringkas, menu ☰), sinkron antar perangkat (`db`), tombol Tambah jadwal, tombol Kosongkan Semua Data (TM) |
 | 26/11/2026 | 2 | Disesuaikan dengan hi-fi: label menu & judul, field mockup, nama mesin "MC 14 — HAAS EC400" (MC 14–MC 23), status mesin "Aktif", status PM "Belum dilaksanakan" |
 | 26/11/2026 | 1 | Versi awal: semua fitur use case, data contoh CNC-01–10, label menu dari skenario black box, capability `downloads` |
 
-**Catatan keamanan:** di mode artifact dan lokal, password akun disimpan tanpa enkripsi — cukup untuk demo. Di mode server (versi 4) password di-hash dan dicek di server, tetapi selama `DEMO_MODE=1` akun demo tampil di halaman login dan Lupa Password hanya memverifikasi username (sesuai laporan), sehingga siapa pun bisa masuk. Untuk pemakaian nyata: set `DEMO_MODE=0`, ganti kata sandi akun awal, dan pertimbangkan pembatasan percobaan login.
+**Catatan keamanan:** di mode artifact dan lokal, password akun disimpan tanpa enkripsi — cukup untuk demo. Di mode server password di-hash dan dicek di server. Kata sandi awal tertulis di repo publik, jadi siapa pun yang lebih dulu login dengan kata sandi awal bisa menggantinya — segera login dan ganti kata sandi ketiga akun awal setelah deploy. Belum ada pembatasan jumlah percobaan login. `DEMO_MODE=1` membuat siapa pun bisa masuk (akun demo + Lupa Password dengan username saja).
 
 ## Kriteria penerimaan
 

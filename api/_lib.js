@@ -16,7 +16,12 @@ export const WRITE_CAP = {
   Mesin: 'mesin', PengecekanHarian: 'checking', KelolaDataOliCoolant: 'oli',
   CatatKerusakanMesin: 'kerusakan', KelolaPreventiveMaintenance: 'pm', LihatLaporan: 'laporan'
 };
-export const DEMO = !['0', 'false', 'no', 'off'].includes(String(process.env.DEMO_MODE ?? '1').toLowerCase());
+// Bawaan: mode produksi (tanpa akun demo). DEMO_MODE=1 menampilkan akun demo & Lupa Password mandiri.
+export const DEMO = ['1', 'true', 'yes', 'on'].includes(String(process.env.DEMO_MODE ?? '0').toLowerCase());
+const DEFAULT_PW = { maintenance: 'maint123', operator: 'oper123', manager: 'mgr123' };
+// Di mode produksi, akun yang masih memakai kata sandi awal (tertulis di dokumentasi) wajib menggantinya dulu.
+export const mustChange = u => !DEMO && !!DEFAULT_PW[u.username] && checkPassword(DEFAULT_PW[u.username], u.kataSandi);
+export const isDefaultPassword = (username, p) => DEFAULT_PW[username] === p;
 
 let _sql = null;
 export function sql(strings, ...vals) {
@@ -66,10 +71,12 @@ function secret() {
 const b64 = s => Buffer.from(s).toString('base64url');
 const sign = data => createHmac('sha256', secret()).update(data).digest('base64url');
 // "s" = potongan salt kata sandi: token otomatis tidak berlaku setelah kata sandi diganti.
-export function makeToken(user) {
-  const body = b64(JSON.stringify({ uid: user.id, s: String(user.kataSandi).split('$')[1]?.slice(0, 12), exp: Date.now() + 30 * 864e5 }));
+// "mc" = wajib ganti kata sandi: token seperti ini hanya bisa dipakai untuk /api/me dan /api/sandi.
+export function makeToken(user, mc = false) {
+  const body = b64(JSON.stringify({ uid: user.id, s: String(user.kataSandi).split('$')[1]?.slice(0, 12), mc: mc || undefined, exp: Date.now() + 30 * 864e5 }));
   return body + '.' + sign(body);
 }
+export const userView = (u, mc) => ({ id: u.id, username: u.username, peran: u.peran, nama: u.nama, mustChange: !!mc });
 export async function authUser(req) {
   const m = /^Bearer\s+(.+)$/i.exec(req.headers.authorization || '');
   if (!m) return null;
@@ -81,6 +88,7 @@ export async function authUser(req) {
   if (!p || p.exp < Date.now()) return null;
   const [u] = await sql`select * from "AkunPengguna" where id = ${p.uid}`;
   if (!u || String(u.kataSandi).split('$')[1]?.slice(0, 12) !== p.s) return null;
+  u.mc = !!p.mc;
   return u;
 }
 
@@ -94,10 +102,11 @@ export function handler(methods, fn) {
       let body = req.body;
       if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
       req.data = body && typeof body === 'object' ? body : {};
-      const needAuth = methods[req.method] === 'auth';
-      if (needAuth) {
+      const mode = methods[req.method];
+      if (mode === 'auth' || mode === 'auth-mc') {
         req.user = await authUser(req);
         if (!req.user) return res.status(401).json({ error: 'Sesi berakhir. Silakan login kembali.', code: 'unauthenticated' });
+        if (req.user.mc && mode !== 'auth-mc') return res.status(403).json({ error: 'Ganti kata sandi awal terlebih dahulu.', code: 'must_change' });
       }
       await fn(req, res);
     } catch (e) {
