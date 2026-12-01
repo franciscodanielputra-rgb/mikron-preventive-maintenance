@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PT Mikron Presisi Indonesia · Preventive Maintenance CNC</title>
+<meta name="theme-color" content="#C8102E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PM Mikron Presisi">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE  : alat kerja bengkel CNC — tegas, rapi, mudah dipakai teknisi lulusan SMK.
+IDEA   : papan "Instruction Preventive" bengkel yang didigitalkan: pita hazard hitam-kuning, kartu putih, label mono.
+PICTURE: daftar, formulir, heatmap kepatuhan checking dan grafik oli/coolant adalah gambar utamanya.
+COLOUR+TYPE: mengikuti hi-fi laporan — merah #C91828, latar #F5F5F4, kartu putih; Oswald (judul), Inter (isi), JetBrains Mono (label).
+LAYOUT : header + navigasi dua baris (hi-fi), konten maks 1180px, kartu bertumpuk; menumpuk satu kolom di bawah 760px.
+*/
+:root{
+  color-scheme:light;
+  --bg:#f5f5f4;--surface:#ffffff;--surface-2:#f4f4f3;--line:#e7e5e4;--line-2:#d6d3d1;
+  --ink:#1c1917;--ink-2:#44403c;--muted:#78716c;
+  --red:#c91828;--red-hover:#a8121f;--red-ink:#ffffff;--red-soft:#fdeced;--red-line:#f3b9bf;
+  --green:#2f7d4f;--green-soft:#ecf6ef;--green-line:#b9dcc6;
+  --amber:#a86a12;--amber-soft:#fdf4e3;--amber-line:#efd3a2;
+  --grey-soft:#efeeec;
+  --login-bg:#e7e5e4;--stripe-a:#1c1917;--stripe-b:#f2b230;
+  --heat-ok:#2f7d4f;--heat-no:#f3c6ca;--heat-na:#ebe9e6;
+  --shadow:0 1px 2px rgba(28,25,23,.06);--logo-ink:#231F20;
+  --radius:4px;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#121110;--surface:#1c1a19;--surface-2:#262321;--line:#34302d;--line-2:#4a4541;
+  --ink:#f5f5f4;--ink-2:#d6d3d1;--muted:#a8a29e;
+  --red:#e8414f;--red-hover:#f15e6a;--red-ink:#ffffff;--red-soft:#3a1a1d;--red-line:#6e2a31;
+  --green:#5cc08a;--green-soft:#15281d;--green-line:#2c5a3e;
+  --amber:#e3a64a;--amber-soft:#2d2313;--amber-line:#5d4520;
+  --grey-soft:#2a2725;
+  --login-bg:#0d0c0b;--stripe-a:#0d0c0b;--stripe-b:#d99a1e;
+  --heat-ok:#3f9d68;--heat-no:#6a2a31;--heat-na:#2a2725;
+  --shadow:none;--logo-ink:#f5f5f4;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+a{color:var(--red)}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.h-display{font-family:Oswald,"Arial Narrow",Impact,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:1.1;margin:0}
+.stripe{height:6px;background:repeating-linear-gradient(-45deg,var(--stripe-a) 0 10px,var(--stripe-b) 10px 20px)}
+
+/* ---------- Header ---------- */
+.hdr{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+.hdr-in{position:relative;display:flex;align-items:center;gap:18px;padding:10px max(2vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:0 1 auto}
+.brand b{font-family:Oswald,sans-serif;font-size:18px;letter-spacing:.01em;display:block;line-height:1.1}
+.logo{display:block;flex:none}
+.brand small{display:block;font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.nav{display:flex;flex-wrap:wrap;gap:4px 2px;flex:1}
+.nav a{padding:7px 11px;font-size:13px;color:var(--ink-2);text-decoration:none;border-radius:2px;white-space:nowrap}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a.on{background:var(--red);color:var(--red-ink);font-weight:600}
+.hdr-r{display:flex;align-items:center;gap:8px;flex:none}
+.who{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;line-height:1.35}
+.who b{color:var(--ink);font-weight:600}
+.iconbtn{display:inline-grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);cursor:pointer}
+.iconbtn:hover{background:var(--surface-2)}
+.menubtn{display:none}
+@media (max-width:1000px){
+  .menubtn{display:inline-grid}
+  .hdr-in{flex-wrap:wrap}
+  .nav{order:5;flex-basis:100%;display:none;flex-direction:column;padding:6px 0 4px;border-top:1px solid var(--line)}
+  .nav.open{display:flex}
+  .nav a{padding:11px 10px;font-size:14px}
+  .hdr-r{margin-left:auto}
+}
+@media (max-width:520px){.who{display:none}.brand{gap:8px}.brand b{font-size:14px}.brand>span{max-width:130px}.brand small{display:none}.hdr-in{flex-wrap:nowrap}.hdr-in .nav{display:none}.hdr-in .nav.open{display:flex;position:absolute;left:0;right:0;top:100%;background:var(--surface);padding:6px 14px 10px;border-bottom:1px solid var(--line);box-shadow:0 8px 16px rgba(0,0,0,.08)}.brand .logo{width:38px;height:auto}.hdr-in{gap:10px}.hdr-r{gap:6px}.lcard{padding:30px 20px 24px}}
+
+/* ---------- Layout ---------- */
+main{max-width:1180px;margin:0 auto;padding:22px max(3vw,14px) 60px}
+.crumb{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:4px 0 6px}
+.ptitle{font-size:clamp(24px,3.2vw,30px);margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{font-family:Oswald,sans-serif;font-weight:700;text-transform:uppercase;font-size:16.5px;margin:0 0 12px;letter-spacing:.01em}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.card-h h2{margin:0}
+.sub{color:var(--muted);font-size:13px;margin:-6px 0 12px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.split{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:760px){.split{grid-template-columns:minmax(0,1fr)}.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mt{margin-top:14px}
+.hr{height:1px;background:var(--line);margin:14px 0}
+
+/* ---------- Forms ---------- */
+.fld label,.lbl{display:block;font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.fld label .req{color:var(--red)}
+.fld label.chk,.fld label.lnk{display:flex;font-family:Inter,system-ui,sans-serif;font-size:14px;letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
+.fld label.lnk{display:inline;color:var(--red);font-size:13.5px}
+.inp{width:100%;min-height:44px;padding:9px 11px;background:var(--surface-2);border:1px solid transparent;border-radius:3px;font-size:16px;outline:none}
+textarea.inp{min-height:84px;resize:vertical}
+.inp:focus{border-color:var(--ink-2);background:var(--surface)}
+.inp[readonly]{color:var(--ink-2)}
+.inp.err{background:var(--red-soft);border-color:var(--red)}
+.ferr{color:var(--red);font-size:12px;margin-top:4px}
+.hint{color:var(--muted);font-size:12px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 16px;border-radius:3px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-family:Oswald,sans-serif;font-weight:600;font-size:14px;letter-spacing:.03em;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--red);border-color:var(--red);color:var(--red-ink);text-transform:uppercase}
+.btn.pri:hover{background:var(--red-hover)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.btn:focus-visible,.nav a:focus-visible,.iconbtn:focus-visible,.mlist button:focus-visible,.tab:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--red);margin-top:2px;flex:none}
+
+/* ---------- Alerts / badges ---------- */
+.alert{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-left:3px solid;border-radius:2px;margin-bottom:16px}
+.alert b{display:block;font-size:14px}
+.alert p{margin:2px 0 0;font-size:13px;color:var(--ink-2)}
+.alert .ic{font-weight:700;line-height:1.4}
+.alert.ok{background:var(--green-soft);border-color:var(--green)}.alert.ok .ic{color:var(--green)}
+.alert.bad{background:var(--red-soft);border-color:var(--red)}.alert.bad .ic{color:var(--red)}
+.alert.warn{background:var(--amber-soft);border-color:var(--amber)}.alert.warn .ic{color:var(--amber)}
+.alert.info{background:var(--surface);border-color:var(--line-2)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1px solid var(--line);border-radius:2px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;background:var(--surface)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.b-ok{color:var(--green);border-color:var(--green-line);background:var(--green-soft)}
+.b-bad{color:var(--red);border-color:var(--red-line);background:var(--red-soft)}
+.b-warn{color:var(--amber);border-color:var(--amber-line);background:var(--amber-soft)}
+.b-grey{color:var(--muted);background:var(--grey-soft)}
+.b-plain::before{display:none}
+
+/* ---------- Tables ---------- */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;background:var(--surface-2);padding:9px 11px;white-space:nowrap}
+td{padding:10px 11px;border-top:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+td.nw{white-space:nowrap}
+tr.hl td{background:var(--red-soft)}
+.lnk{color:var(--red);background:none;border:0;padding:0;cursor:pointer;font-size:13.5px;text-decoration:none}
+.lnk:hover{text-decoration:underline}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:13.5px}
+@media(max-width:600px){
+  table{font-size:13px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding:8px 10px;border-top:1px solid var(--line)}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-left:8.4em;text-align:left}
+  .stack td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.4em;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+  .stack td:empty{display:none}
+  .stack td.num{text-align:left}
+  .stack td.nw{white-space:normal}
+  .badge{white-space:normal}
+}
+
+/* ---------- Machine list (Pilih mesin) ---------- */
+.mlist{padding:10px}
+.mlist .lbl{padding:4px 6px 6px}
+.mlist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.mlist button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 10px;border:0;background:none;border-radius:2px;cursor:pointer}
+.mlist button:hover{background:var(--surface-2)}
+.mlist button.on{background:var(--red);color:var(--red-ink)}
+.mlist .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.mlist button.on .dot{box-shadow:0 0 0 2px var(--red-ink)}
+.mlist .nm{font-family:Oswald,sans-serif;font-weight:600;font-size:15px;line-height:1.1}
+.mlist .st{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.d-ok{background:var(--green)}.d-bad{background:var(--red)}.d-warn{background:var(--amber)}.d-grey{background:var(--line-2)}
+@media (max-width:760px){
+  .mlist ul{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+  .mlist li{flex:none;scroll-snap-align:start}
+  .mlist button{min-width:118px;border:1px solid var(--line)}
+}
+
+/* ---------- Tabs ---------- */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{padding:9px 16px;border:1px solid var(--line);background:var(--surface);font-family:Oswald,sans-serif;font-weight:600;font-size:13.5px;text-decoration:none;color:var(--ink);border-radius:2px}
+.tab.on{background:var(--red);border-color:var(--red);color:var(--red-ink);text-transform:uppercase}
+
+/* ---------- KPI / dashboard ---------- */
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.kpi .lbl{margin-bottom:6px}
+.kpi .v{font-family:Oswald,sans-serif;font-weight:700;font-size:clamp(26px,3vw,34px);line-height:1}
+.kpi .v small{font-size:15px;font-weight:600;color:var(--muted)}
+.kpi .d{font-size:12.5px;color:var(--muted);margin-top:6px}
+.kpi.alertk{border-color:var(--red-line);background:var(--red-soft)}
+.kpi.alertk .v{color:var(--red)}
+.meter{height:8px;background:var(--grey-soft);border-radius:4px;overflow:hidden;margin-top:9px}
+.meter i{display:block;height:100%;background:var(--green)}
+.heat{display:grid;grid-template-columns:62px minmax(0,1fr);gap:3px 8px;align-items:center}
+.heat .hn{font-family:Oswald,sans-serif;font-weight:600;font-size:12.5px}
+.heat .cells{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px}
+.heat .c{height:15px;border-radius:2px;background:var(--heat-no)}
+.heat .c.y{background:var(--heat-ok)}
+.heat .c.e{background:var(--heat-na);outline:1px dashed var(--line-2);outline-offset:-1px}
+.heat .ax{font-family:"JetBrains Mono",monospace;font-size:9.5px;color:var(--muted);display:flex;justify-content:space-between}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.mcard{display:block;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:var(--radius);padding:12px 13px;cursor:pointer;color:var(--ink)}
+.mcard:hover{border-color:var(--line-2)}
+.mcard.bad{border-top-color:var(--red)}.mcard.warn{border-top-color:var(--amber)}.mcard.grey{border-top-color:var(--line-2)}
+.mcard .nm{font-family:Oswald,sans-serif;font-weight:700;font-size:19px}
+.mcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:12px}
+.mcard dt{color:var(--muted)}.mcard dd{margin:0;text-align:right;white-space:nowrap}
+.rem{list-style:none;margin:0;padding:0}
+.rem li{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.rem li:first-child{border-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 9px;border:1px solid var(--red-line);background:var(--red-soft);color:var(--red);font-family:Oswald,sans-serif;font-weight:600;font-size:13px;border-radius:2px;cursor:pointer}
+.chip.ok{border-color:var(--green-line);background:var(--green-soft);color:var(--green);cursor:default}
+.bars{display:flex;align-items:flex-end;gap:12px;height:170px;padding:8px 4px 0;border-bottom:1px solid var(--line-2)}
+.bars .m{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.bars .pair{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.bars .b{width:min(22px,40%);border-radius:2px 2px 0 0;position:relative}
+.bars .b.s{background:var(--ink-2)}.bars .b.c{background:var(--red)}
+.bars .b.est{background:repeating-linear-gradient(-45deg,var(--line-2) 0 4px,transparent 4px 8px);border:1px dashed var(--muted);border-bottom:0}
+.bars .b span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap;padding-bottom:2px}
+.bars-x{display:flex;gap:12px;padding:5px 4px 0}
+.bars-x span{flex:1;text-align:center;font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--muted)}
+@media(max-width:520px){.bars .b span{display:none}}
+
+/* ---------- File cards (laporan) ---------- */
+.filebox{display:flex;justify-content:space-between;gap:6px 12px;align-items:center;flex-wrap:wrap;min-height:42px;padding:9px 11px;background:var(--surface-2);border-radius:3px;font-size:14px}
+.filebox .phTxt{overflow-wrap:anywhere;color:var(--ink-2)}
+.empty-card{border-top:3px solid var(--red)}
+.steps{margin:0;padding-left:20px}.steps li{padding:5px 0}
+.file{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:3px;padding:12px 14px;margin-bottom:10px}
+.file .ft{flex:none;width:46px;height:46px;display:grid;place-items:center;background:var(--surface-2);color:var(--red);font-family:"JetBrains Mono",monospace;font-weight:600;font-size:12px}
+.file .fi{flex:1}
+.file .fi b{display:block;font-size:14px;overflow-wrap:anywhere}
+.file .fi span{display:block;font-size:12px;color:var(--muted)}
+@media(max-width:560px){.file{flex-wrap:wrap}.file .btn{width:100%}}
+
+/* ---------- Login ---------- */
+.login-wrap{min-height:100vh;background:var(--login-bg);display:grid;place-items:center;padding:28px 14px}
+.lcard{position:relative;width:min(400px,100%);background:var(--surface);border-radius:6px;padding:34px 30px 28px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.lcard::before,.lcard::after,.lcard .p1,.lcard .p2{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--line-2)}
+.lcard::before{top:10px;left:10px}.lcard::after{top:10px;right:10px}.lcard .p1{bottom:10px;left:10px}.lcard .p2{bottom:10px;right:10px}
+.lhead{text-align:center;margin-bottom:22px}
+.lhead b{display:block;font-weight:700;font-size:16px;margin-top:10px}
+.lhead .logo{margin:0 auto}
+.lhead small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-top:2px}
+.lcard .fld{margin-bottom:12px}
+.lcard .fld label{font-family:Inter,sans-serif;font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink-2);font-weight:600}
+.lcard .inp{background:var(--surface);border:1px solid var(--line)}
+.lcard .inp.err{border-color:var(--red);background:var(--surface)}
+.btn.login{width:100%;min-height:46px;background:#ff1a1a;border-color:#ff1a1a;color:#fff;font-family:Inter,sans-serif;font-weight:700;font-size:15px;letter-spacing:0;text-transform:none;margin-top:6px}
+:root[data-theme=dark] .btn.login{background:var(--red);border-color:var(--red)}
+.btn.login:hover{filter:brightness(.92)}
+.demo{width:min(400px,100%);margin-top:16px}
+.demo .lbl{text-align:center}
+.demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.demo button{background:var(--surface);border:1px dashed var(--line-2);border-radius:4px;padding:9px 8px;cursor:pointer;text-align:left}
+.demo button:hover{border-color:var(--red)}
+.demo button b{display:block;font-size:12.5px}
+.demo button span{display:block;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);margin-top:2px}
+@media(max-width:420px){.demo-grid{grid-template-columns:minmax(0,1fr)}}
+.lfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;width:min(400px,100%);margin-top:12px;font-size:12.5px}
+.lfoot button{background:none;border:0;color:var(--ink-2);cursor:pointer;text-decoration:underline;padding:6px 0}
+.okmark{width:40px;height:40px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;margin:0 auto 12px;color:var(--ink-2)}
+
+/* ---------- Modal ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(12,10,9,.55);display:grid;place-items:center;z-index:60;padding:16px}
+.modal{background:var(--surface);border-radius:5px;max-width:440px;width:100%;padding:22px;border-top:4px solid var(--red)}
+.modal h3{font-family:Oswald,sans-serif;text-transform:uppercase;margin:0 0 8px;font-size:18px}
+.modal p{margin:0 0 18px;color:var(--ink-2);font-size:14px}
+.foot{max-width:1180px;margin:0 auto;padding:0 max(3vw,14px) 30px;font-size:12px;color:var(--muted);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.foot button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12px;padding:4px 0}
+.print-only{display:none}
+@media print{
+  .hdr,.foot,.no-print,.btn,.tabs,.alert{display:none!important}
+  .print-only{display:block}
+  body{background:#fff;color:#000}
+  main{max-width:none;padding:0}
+  .card{border:0;padding:0 0 12px;box-shadow:none}
+  .tw{border:0;overflow:visible}
+  th{background:#eee!important;color:#000}
+  td,th{border:1px solid #bbb;padding:5px 7px}
+}
+@media (prefers-reduced-motion:no-preference){.alert{animation:fadein .25s ease-out}@keyframes fadein{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}}
+</style>
+<!-- Library ekspor (versi dipin, cdnjs) -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+<div id="app"><div style="padding:40px;text-align:center;font-family:sans-serif;color:#78716c">Memuat aplikasi…</div></div>
+<div id="modal-root"></div>
+
+<script>
+{
+/* =====================================================================
+   0. UTILITAS
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseISO = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const today = () => toISO(new Date());
+const addDays = (s, n) => { const d = parseISO(s); d.setDate(d.getDate() + n); return toISO(d); };
+const diffDays = (a, b) => Math.round((parseISO(a) - parseISO(b)) / 864e5);
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const fmtD = s => { if (!s) return '—'; const d = parseISO(s); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`; };
+const fmtDT = iso => { if (!iso) return '—'; const d = new Date(iso); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}.${pad(d.getMinutes())}`; };
+const monthKey = s => String(s).slice(0, 7);
+const monthLabel = k => { const [y, m] = k.split('-').map(Number); return `${BULAN[m - 1]} ${y}`; };
+const monthShort = k => { const [y, m] = k.split('-').map(Number); return `${BLN[m - 1]} ${String(y).slice(2)}`; };
+const shiftMonth = (k, n) => { const [y, m] = k.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const isInt = v => /^\d+$/.test(String(v).trim());
+const fmtNum = n => (Math.round(n * 10) / 10).toLocaleString('id-ID');
+const ico = {
+  sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+  check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+};
+const logo = (w = 44) => `<svg width="${w}" height="${Math.round(w * 248 / 426)}" viewBox="12 26 426 248" aria-label="Logo PT Mikron Presisi Indonesia" role="img" class="logo">
+  <g fill="#C8102E"><path d="M249 31 L339 31 L307 61 L245 61 Q236 61 238 52 L241 40 Q243 31 249 31 Z"/>
+  <path d="M101 93 L147 85 C141 122 140 162 159 203 L205 143 L214 89 Q216 79 226 79 L291 77 L272 170 L204 199 L206 167 L167 215 Q160 223 153 214 L99 143 Z"/>
+  <path fill-rule="evenodd" d="M303 78 L407 77 Q431 77 432 100 Q433 124 418 148 Q411 160 398 160 L280 162 Z M321 109 L392 109 Q400 109 399 118 Q398 137 384 137 L312 137 Z"/></g>
+  <g fill="var(--logo-ink)"><path d="M89 141 L98 151 L56 255 Q53 261 46 259 L19 249 Q15 247 18 243 Z"/>
+  <path d="M103 178 L156 229 Q141 249 125 260 Q117 264 115 255 Z"/>
+  <path d="M201 216 L262 191 L271 222 L211 265 Q205 269 204 262 Z"/></g></svg>`;
+
+/* =====================================================================
+   1. PENYIMPANAN — window.storage → localStorage → memori
+   ===================================================================== */
+const Store = {
+  mode: 'memory', mem: {},
+  init() {
+    if (window.storage && typeof window.storage.get === 'function' && typeof window.storage.set === 'function') { this.mode = 'window'; return; }
+    try { localStorage.setItem('__mpi_probe', '1'); localStorage.removeItem('__mpi_probe'); this.mode = 'local'; } catch (e) { this.mode = 'memory'; }
+  },
+  async get(k) {
+    try {
+      if (this.mode === 'window') { const r = await window.storage.get(k); if (r == null) return this.mem[k] ?? null; return typeof r === 'object' && 'value' in r ? r.value : r; }
+      if (this.mode === 'local') { const v = localStorage.getItem(k); return v ?? this.mem[k] ?? null; }
+    } catch (e) { /* kunci belum ada atau storage menolak */ }
+    return this.mem[k] ?? null;
+  },
+  async set(k, v) {
+    this.mem[k] = v;
+    try {
+      if (this.mode === 'window') { await window.storage.set(k, v); return; }
+      if (this.mode === 'local') localStorage.setItem(k, v);
+    } catch (e) {
+      if (this.mode === 'window') { this.mode = 'local'; try { localStorage.setItem(k, v); } catch (e2) { this.mode = 'memory'; } }
+      else this.mode = 'memory';
+    }
+  },
+  async del(k) {
+    delete this.mem[k];
+    try { if (this.mode === 'window' && window.storage.delete) await window.storage.delete(k); if (this.mode === 'local') localStorage.removeItem(k); } catch (e) {}
+  }
+};
+const KEY_DB = 'mpi_pm_db_v3', KEY_SES = 'mpi_pm_session_v1', KEY_THEME = 'mpi_pm_theme_v1';
+
+/* =====================================================================
+   1b. SINKRONISASI ANTAR PERANGKAT — penyimpanan bersama artifact (db).
+       Tiap tabel = satu koleksi; baris dikelompokkan per bulan per dokumen
+       (batas 256 KB/dokumen). Cache lokal tetap dipakai agar cepat & offline.
+   ===================================================================== */
+const TABLES = ['AkunPengguna', 'Mesin', 'PengecekanHarian', 'KelolaDataOliCoolant', 'CatatKerusakanMesin', 'KelolaPreventiveMaintenance', 'LihatLaporan'];
+const CHUNK_FIELD = { PengecekanHarian: 'checkDate', KelolaDataOliCoolant: 'usageDate', CatatKerusakanMesin: 'reportDate', KelolaPreventiveMaintenance: 'scheduledDate', LihatLaporan: 'generatedAt' };
+const Sync = {
+  remote: null, state: 'local', last: {}, q: {}, pendingRender: false, subs: [],
+  chunkOf(t, r) { const f = CHUNK_FIELD[t]; return f && r[f] ? String(r[f]).slice(0, 7) : 'all'; },
+  chunks(t) { const m = {}; for (const r of db[t] || []) { const c = this.chunkOf(t, r); (m[c] = m[c] || []).push(r); } return m; },
+  rowsFrom(docs) { const rows = []; docs.forEach(d => { const b = d.data && d.data(); if (b && Array.isArray(b.rows)) rows.push(...b.rows.map(x => JSON.parse(JSON.stringify(x)))); }); return rows.sort((a, b) => a.id - b.id); },
+  async start() {
+    try {
+      let r;
+      if (Api.on) { if (!Api.token || this.remote) return; r = HttpRemote; }
+      else {
+        if (!(window.claude && typeof window.claude.use === 'function')) return;
+        r = await window.claude.use('db'); if (!r) return;
+      }
+      this.remote = r; this.state = 'connecting'; softRender();
+      const snaps = await Promise.all(TABLES.map(t => r.collection('pm_' + t).get()));
+      const any = snaps.some(s => s.size > 0);
+      if (!any) {
+        TABLES.forEach(t => this.last[t] = {});
+        await this.push(true);
+      } else {
+        snaps.forEach((s, i) => { const t = TABLES[i]; this.last[t] = {}; s.docs.forEach(d => this.last[t][d.id] = JSON.stringify(d.data().rows || [])); db[t] = this.rowsFrom(s.docs); });
+        if (!db.AkunPengguna.length && !Api.on) db.AkunPengguna = emptyData().AkunPengguna;
+        Store.set(KEY_DB, JSON.stringify(db));
+      }
+      this.state = this.state === 'readonly' ? 'readonly' : 'synced';
+      afterRemoteChange();
+      TABLES.forEach(t => {
+        const un = r.collection('pm_' + t).onSnapshot(s => {
+          if (s.metadata && s.metadata.hasPendingWrites) return;
+          const json = {}; s.docs.forEach(d => json[d.id] = JSON.stringify((d.data() || {}).rows || []));
+          const same = Object.keys(json).length === Object.keys(this.last[t] || {}).length && Object.keys(json).every(k => this.last[t][k] === json[k]);
+          if (same) return;
+          this.last[t] = json; db[t] = this.rowsFrom(s.docs);
+          if (t === 'AkunPengguna' && !db.AkunPengguna.length && !Api.on) db.AkunPengguna = emptyData().AkunPengguna;
+          Store.set(KEY_DB, JSON.stringify(db)); afterRemoteChange();
+        }, e => { if (e && e.code === 'revoked') { this.state = 'local'; softRender(); } });
+        this.subs.push(un);
+      });
+    } catch (e) { this.state = 'error'; softRender(); }
+  },
+  async push(all) {
+    if (!this.remote || this.state === 'readonly') return;
+    const jobs = [];
+    for (const t of TABLES) {
+      const cur = this.chunks(t), prev = this.last[t] || {};
+      const keys = new Set([...Object.keys(cur), ...Object.keys(prev)]);
+      for (const k of keys) {
+        const json = cur[k] ? JSON.stringify(cur[k]) : null;
+        if (!all && json === (prev[k] ?? null)) continue;
+        if (json === null && prev[k] == null) continue;
+        prev[k] = json; if (json === null) delete prev[k];
+        this.last[t] = prev;
+        const ref = this.remote.collection('pm_' + t).doc(k), path = t + '/' + k;
+        const job = (this.q[path] || Promise.resolve()).then(() => json === null ? ref.delete() : ref.set({ rows: JSON.parse(json), updatedAt: new Date().toISOString() })).catch(e => {
+          if (e && e.code === 'invalid_argument') { this.state = 'readonly'; softRender(); }
+          else if (e && e.code === 'quota_exceeded') { flash('bad', 'Penyimpanan bersama penuh', 'Kapasitas database artifact telah penuh. Hapus data lama atau ekspor laporan terlebih dahulu.'); softRender(); }
+          else if (e && e.code === 'unavailable') { setTimeout(() => { if (this.last[t]) { delete this.last[t][k]; this.push(); } }, 1500 + Math.random() * 1500); }
+          else if (e && e.code === 'forbidden') { flash('bad', 'Perubahan ditolak server', e.message || 'Peran Anda tidak memiliki hak untuk mengubah data ini.'); HttpRemote.poll(true).catch(() => {}); softRender(); }
+        });
+        this.q[path] = job; jobs.push(job);
+      }
+    }
+    await Promise.all(jobs);
+  },
+  stop() {
+    this.subs.forEach(f => { try { f(); } catch (e) {} });
+    this.subs = []; this.remote = null; this.state = 'local'; this.last = {}; this.q = {};
+    HttpRemote.reset();
+  }
+};
+
+/* =====================================================================
+   1c. SERVER (Vercel + Neon) — aktif otomatis bila /api/config menjawab.
+       Login diperiksa di server; data dibaca/ditulis lewat /api/db dengan
+       struktur koleksi/dokumen yang sama seperti penyimpanan bersama artifact.
+       Di artifact Claude atau saat file dibuka langsung, bagian ini tidak dipakai.
+   ===================================================================== */
+const Api = {
+  on: false, demo: true, token: null,
+  async detect() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    if (window.claude && typeof window.claude.use === 'function') return;
+    try {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000);
+      const r = await fetch('/api/config', { cache: 'no-store', signal: ctl.signal }); clearTimeout(tm);
+      if (!r.ok) return;
+      const j = await r.json();
+      if (j && j.server === true) { this.on = true; this.demo = j.demo !== false; }
+    } catch (e) { /* bukan server API → mode lokal */ }
+  },
+  async call(method, path, body) {
+    let r, j = null;
+    try {
+      r = await fetch('/api/' + path, { method, cache: 'no-store', headers: { 'content-type': 'application/json', ...(this.token ? { authorization: 'Bearer ' + this.token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+    } catch (e) { throw Object.assign(new Error('Server tidak dapat dihubungi. Periksa koneksi lalu coba lagi.'), { code: 'unavailable', status: 0 }); }
+    try { j = await r.json(); } catch (e) {}
+    if (r.ok) return j || {};
+    const code = r.status === 401 ? 'unauthenticated' : r.status === 403 ? 'forbidden' : r.status >= 500 ? 'unavailable' : (j && j.code) || 'bad_request';
+    const err = Object.assign(new Error((j && j.error) || 'Terjadi kesalahan di server.'), { code, field: j && j.code, status: r.status });
+    if (code === 'unauthenticated' && this.token && path !== 'login') sessionExpired();
+    throw err;
+  }
+};
+function sessionExpired() {
+  Api.token = null; session = null; Store.del(KEY_SES); Sync.stop();
+  flash('info', 'Sesi berakhir', 'Silakan login kembali.'); location.hash = 'login'; render();
+}
+// Antarmuka sama dengan namespace db artifact (collection().get/onSnapshot/doc().set/delete);
+// perubahan dari perangkat lain diambil dengan polling ringan (versi data dibandingkan di server).
+const HttpRemote = {
+  v: null, data: null, subs: {}, timer: null, inflight: null,
+  reset() { this.v = null; this.data = null; this.subs = {}; clearInterval(this.timer); this.timer = null; },
+  snap(col) {
+    const src = col === 'pm_AkunPengguna' ? [{ doc: 'all', body: { rows: (this.data && this.data.users) || [] } }] : ((this.data && this.data.docs) || []).filter(d => d.col === col);
+    const docs = src.map(d => ({ id: d.doc, exists: true, data: () => d.body }));
+    return { docs, size: docs.length, empty: !docs.length, metadata: { hasPendingWrites: false, fromCache: false } };
+  },
+  poll(force) {
+    if (this.inflight) return this.inflight;
+    this.inflight = (async () => {
+      try {
+        const j = await Api.call('GET', 'db' + (this.v && !force ? '?v=' + encodeURIComponent(this.v) : ''));
+        this.v = j.v;
+        if (!j.same) { this.data = j; Object.keys(this.subs).forEach(c => this.subs[c].slice().forEach(f => f(this.snap(c)))); }
+      } finally { this.inflight = null; }
+    })();
+    return this.inflight;
+  },
+  startTimer() {
+    if (this.timer) return;
+    this.timer = setInterval(() => { if (!document.hidden && Sync.remote === this) this.poll().catch(() => {}); }, 8000);
+  },
+  collection(col) {
+    const self = this, local = col === 'pm_AkunPengguna'; // akun dikelola lewat /api/akun, bukan lewat dokumen
+    return {
+      async get() { if (!self.data) await self.poll(true); return self.snap(col); },
+      onSnapshot(next) { (self.subs[col] = self.subs[col] || []).push(next); self.startTimer(); return () => { self.subs[col] = (self.subs[col] || []).filter(f => f !== next); }; },
+      doc(id) {
+        return {
+          set: body => local ? Promise.resolve() : Api.call('PUT', 'db', { col, doc: id, body }),
+          delete: () => local ? Promise.resolve() : Api.call('DELETE', 'db', { col, doc: id })
+        };
+      }
+    };
+  }
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Sync.remote === HttpRemote) HttpRemote.poll().catch(() => {}); });
+function softRender() {
+  const a = document.activeElement;
+  if (ui.modal || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest('form'))) { Sync.pendingRender = true; return; }
+  Sync.pendingRender = false; render();
+}
+function afterRemoteChange() {
+  if (session && !userById(session.userId)) { session = null; Store.del(KEY_SES); flash('info', 'Sesi berakhir', 'Akun Anda tidak lagi tersedia. Silakan login kembali.'); location.hash = 'login'; }
+  softRender();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (Sync.pendingRender) softRender(); }, 0));
+
+/* =====================================================================
+   2. MODEL DATA — nama tabel & atribut ERD (Bab 4.1.5) dipertahankan;
+      atribut bertanda "ext" adalah perluasan dari mockup hi-fi.
+   ===================================================================== */
+const ROLE = { TM: 'Tim Maintenance', OP: 'Operator Mesin', MP: 'Manager Produksi' };
+const KONDISI = ['Aktif', 'Bermasalah', 'Dalam Perbaikan', 'Tidak Aktif'];
+const KER_STATUS = ['Bermasalah', 'Dalam Perbaikan', 'Selesai diperbaiki'];
+const EXEC = ['Terjadwal', 'Belum dilaksanakan', 'Selesai'];
+const FREQ = ['Harian', 'Mingguan', 'Bulanan'];
+const FLUID = ['Oli slideway', 'Coolant'];
+let db = null;
+let session = null; // { userId }
+
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ddmmyy = s => s.slice(8, 10) + s.slice(5, 7) + s.slice(2, 4);
+
+function emptyData(accounts) {
+  return {
+    AkunPengguna: accounts && accounts.length ? accounts : [
+      { id: 1, username: 'maintenance', kataSandi: 'maint123', peran: ROLE.TM, nama: 'Tim Maintenance' },
+      { id: 2, username: 'operator', kataSandi: 'oper123', peran: ROLE.OP, nama: 'Operator Mesin' },
+      { id: 3, username: 'manager', kataSandi: 'mgr123', peran: ROLE.MP, nama: 'Manager Produksi' }
+    ],
+    Mesin: [], PengecekanHarian: [], KelolaDataOliCoolant: [], CatatKerusakanMesin: [], KelolaPreventiveMaintenance: [], LihatLaporan: []
+  };
+}
+const nextId = t => (db[t].reduce((m, x) => Math.max(m, x.id), 0) + 1);
+function save() { Store.set(KEY_DB, JSON.stringify(db)); Sync.push(); }
+const userById = id => db.AkunPengguna.find(u => u.id === id);
+const uname = id => { const u = userById(id); return u ? (u.nama || u.username) : '(akun dihapus)'; };
+const mesinById = id => db.Mesin.find(m => m.id === id);
+const mname = id => mesinById(id)?.machineName || '—';
+const mfull = id => { const m = mesinById(id); return m ? (m.machineModel ? `${m.machineName} — ${m.machineModel}` : m.machineName) : '—'; };
+const mdot = id => { const m = mesinById(id); return m ? (m.machineModel ? `${m.machineName} · ${m.machineModel}` : m.machineName) : '—'; };
+const me = () => session && userById(session.userId);
+
+/* =====================================================================
+   3. HAK AKSES — sesuai Use Case Diagram (3 aktor)
+   ===================================================================== */
+const CAPS = {
+  [ROLE.TM]: ['monitor', 'mesin', 'checking', 'kerusakan', 'pm', 'oli', 'laporan', 'akun'],
+  [ROLE.OP]: ['kerusakan'],
+  [ROLE.MP]: ['monitor', 'laporan']
+};
+const can = cap => { const u = me(); return !!u && (CAPS[u.peran] || []).includes(cap); };
+function guard(cap) { if (can(cap)) return true; flash('bad', 'Akses ditolak', 'Peran Anda tidak memiliki hak untuk melakukan aksi ini.'); render(); return false; }
+const NAV = [
+  { h: 'dashboard', label: 'Dashboard', cap: 'monitor', m: ['dashboard', 'riwayat'] },
+  { h: 'checking', label: 'Pencatatan Harian', cap: 'checking', m: ['checking'] },
+  { h: 'kerusakan', label: 'Status & Solusi', cap: 'kerusakan', m: ['kerusakan'] },
+  { h: 'laporan', label: 'Laporan Mingguan', cap: 'laporan', m: ['laporan'] },
+  { h: 'preventive', label: 'Instruksi Preventive', cap: 'pm', m: ['preventive', 'preventive-tambah', 'preventive-detail', 'preventive-edit', 'instruksi', 'oli', 'oli-input'] },
+  { h: 'mesin', label: 'Admin Mesin', cap: 'mesin', m: ['mesin', 'mesin-tambah', 'mesin-detail', 'mesin-edit'] },
+  { h: 'akun', label: 'Kelola Akun', cap: 'akun', m: ['akun'] }
+];
+const landing = () => { const u = me(); return u?.peran === ROLE.OP ? 'kerusakan' : 'dashboard'; };
+
+/* =====================================================================
+   4. STATE ANTARMUKA
+   ===================================================================== */
+const ui = {
+  flash: null, modal: null, navOpen: false,
+  sel: { mesin: null, checkMachine: null, kerMachine: null, pm: null },
+  form: {},            // nilai & error form aktif, per halaman
+  saved: {},           // ringkasan hasil simpan per halaman
+  login: { u: '', err: '', field: '' },
+  lupa: { step: 1, u: '', err: '', done: false },
+  filt: { pmPeriode: 'semua', pmMesin: '', pmStatus: '', oliPeriode: '90', oliMesin: '', oliJenis: '', rwMesin: '', rwJenis: '', rwPeriode: '30', chkMesin: '' },
+  rep: { period: '7', files: {}, msg: null }
+};
+function flash(type, title, msg) { ui.flash = { type, title, msg }; }
+function alertBox(f) { if (!f) return ''; const ic = f.type === 'ok' ? '✓' : f.type === 'info' ? 'i' : '!'; return `<div class="alert ${f.type}" role="${f.type === 'bad' ? 'alert' : 'status'}"><span class="ic">${ic}</span><div><b>${esc(f.title)}</b>${f.msg ? `<p>${esc(f.msg)}</p>` : ''}</div></div>`; }
+function takeFlash() { const f = ui.flash; ui.flash = null; return alertBox(f); }
+function confirmModal(title, msg, okLabel, onOk) { ui.modal = { title, msg, okLabel, onOk }; renderModal(); }
+function renderModal() {
+  const r = $('#modal-root');
+  if (!ui.modal) { r.innerHTML = ''; return; }
+  r.innerHTML = `<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mdl-t"><h3 id="mdl-t">${esc(ui.modal.title)}</h3><p>${esc(ui.modal.msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn" id="mdl-no">Batal</button><button class="btn pri" id="mdl-ok">${esc(ui.modal.okLabel)}</button></div></div></div>`;
+  $('#mdl-no').onclick = () => { ui.modal = null; renderModal(); };
+  $('#mdl-ok').onclick = () => { const f = ui.modal.onOk; ui.modal = null; renderModal(); f(); };
+  $('#mdl-ok').focus();
+}
+
+/* =====================================================================
+   5. KOMPONEN KECIL
+   ===================================================================== */
+const condCls = s => s === 'Aktif' ? 'ok' : s === 'Bermasalah' ? 'bad' : s === 'Dalam Perbaikan' ? 'warn' : 'grey';
+const condBadge = s => `<span class="badge b-${condCls(s)}">${esc(s)}</span>`;
+const isLate = p => p.executionStatus !== 'Selesai' && p.scheduledDate < today();
+function pmBadge(p) {
+  if (isLate(p)) return `<span class="badge b-bad">Terlambat · ${esc(p.executionStatus)}</span>`;
+  const c = p.executionStatus === 'Selesai' ? 'ok' : p.executionStatus === 'Belum dilaksanakan' ? 'warn' : 'grey';
+  return `<span class="badge b-${c}">${esc(p.executionStatus)}</span>`;
+}
+const pmCode = p => `PM-${ddmmyy(p.scheduledDate)}-${(mname(p.machine_id).match(/\d+/) || [p.id])[0]}`;
+function parseIns(s) { const i = String(s).indexOf(':'); if (i < 0) return { title: s, tasks: [] }; return { title: s.slice(0, i).trim(), tasks: s.slice(i + 1).split(';').map(x => x.trim()).filter(Boolean) }; }
+function fld(label, inner, err, req, hint) { return `<div class="fld"><label>${esc(label)}${req ? ' <span class="req">*</span>' : ''}</label>${inner}${err ? `<div class="ferr">${esc(err)}</div>` : hint ? `<div class="hint">${esc(hint)}</div>` : ''}</div>`; }
+function opts(list, val, ph) { return (ph != null ? `<option value="">${esc(ph)}</option>` : '') + list.map(o => { const v = typeof o === 'object' ? o.v : o, l = typeof o === 'object' ? o.l : o; return `<option value="${esc(v)}"${String(v) === String(val) ? ' selected' : ''}>${esc(l)}</option>`; }).join(''); }
+const mesinOpts = () => db.Mesin.map(m => ({ v: m.id, l: mfull(m.id) }));
+function head(crumb, title) { return `<div class="crumb">${esc(crumb)}</div><h1 class="h-display ptitle">${esc(title)}</h1>`; }
+function table(cols, rows, emptyMsg, cls = 'stack') {
+  if (!rows.length) return `<div class="tw"><div class="empty">${esc(emptyMsg || 'Belum ada data.')}</div></div>`;
+  return `<div class="tw"><table class="${cls}"><thead><tr>${cols.map(c => `<th class="${c.num ? 'num' : ''}">${esc(c.t)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function mlist(sel, action, sub) {
+  return `<div class="card mlist"><div class="lbl">Pilih mesin</div><ul>${db.Mesin.map(m => `<li><button type="button" class="${m.id === sel ? 'on' : ''}" data-${action}="${m.id}"><span class="dot d-${sub(m).cls}"></span><span><span class="nm">${esc(m.machineName)}</span><span class="st">${esc(sub(m).txt)}</span></span></button></li>`).join('')}</ul></div>`;
+}
+
+/* =====================================================================
+   6. PERHITUNGAN (rekap, kepatuhan, estimasi)
+   ===================================================================== */
+function lastCheck(mid) { let r = null; for (const c of db.PengecekanHarian) if (c.machine_id === mid && (!r || c.checkDate > r.checkDate)) r = c; return r; }
+function compliance(days = 30) {
+  const T = today(), start = addDays(T, -(days - 1));
+  const active = db.Mesin.filter(m => m.conditionStatus !== 'Tidak Aktif');
+  const set = new Set(db.PengecekanHarian.filter(c => c.checkDate >= start && c.checkDate <= T).map(c => c.machine_id + '|' + c.checkDate));
+  let done = 0; active.forEach(m => { for (let i = 0; i < days; i++) if (set.has(m.id + '|' + addDays(start, i))) done++; });
+  let empty = 0; for (let i = 0; i < days; i++) { const ds = addDays(start, i); if (!db.Mesin.some(m => set.has(m.id + '|' + ds))) empty++; }
+  const expected = active.length * days;
+  return { start, days, set, done, expected, pct: expected ? done / expected * 100 : 0, empty };
+}
+function usageRows() {
+  const rows = db.KelolaDataOliCoolant.map(u => ({ date: u.usageDate, machine_id: u.machine_id, fluidType: u.fluidType, amount: u.amount, src: 'Input penggunaan' + (u.note ? ' · ' + u.note : ''), by: u.recorded_by_user_id, ref: u }));
+  db.PengecekanHarian.forEach(c => {
+    if (c.slidewayOilLevel > 0) rows.push({ date: c.checkDate, machine_id: c.machine_id, fluidType: 'Oli slideway', amount: c.slidewayOilLevel, src: 'Data bersama · Checking harian ' + fmtD(c.checkDate), by: c.recorded_by_user_id });
+    if (c.coolantLevel > 0) rows.push({ date: c.checkDate, machine_id: c.machine_id, fluidType: 'Coolant', amount: c.coolantLevel, src: 'Data bersama · Checking harian ' + fmtD(c.checkDate), by: c.recorded_by_user_id });
+  });
+  return rows.sort((a, b) => b.date.localeCompare(a.date));
+}
+function monthlyUsage() {
+  const map = {}; usageRows().forEach(r => { const k = monthKey(r.date); map[k] = map[k] || { 'Oli slideway': 0, Coolant: 0 }; map[k][r.fluidType] += Number(r.amount) || 0; });
+  return map;
+}
+function estimate() {
+  const mu = monthlyUsage(), cur = monthKey(today());
+  const prev = [1, 2, 3].map(i => shiftMonth(cur, -i)).filter(k => mu[k]);
+  const avg = f => prev.length ? prev.reduce((s, k) => s + mu[k][f], 0) / prev.length : 0;
+  return { next: shiftMonth(cur, 1), months: prev, slideway: Math.ceil(avg('Oli slideway')), coolant: Math.ceil(avg('Coolant')) };
+}
+
+/* =====================================================================
+   7. LAYOUT & ROUTER (hash berbasis nama: #dashboard, #mesin, ...)
+   ===================================================================== */
+const PUBLIC = ['login', 'lupa-password', 'keluar'];
+const VIEWS = {};
+const ROUTE_CAP = { dashboard: 'monitor', riwayat: 'monitor', mesin: 'mesin', 'mesin-tambah': 'mesin', 'mesin-detail': 'mesin', 'mesin-edit': 'mesin', checking: 'checking', kerusakan: 'kerusakan', preventive: 'pm', 'preventive-tambah': 'pm', 'preventive-detail': 'pm', 'preventive-edit': 'pm', instruksi: 'pm', oli: 'oli', 'oli-input': 'oli', laporan: 'laporan', akun: 'akun' };
+const curRoute = () => (location.hash || '').replace(/^#/, '') || '';
+function go(r) { if (curRoute() === r) render(); else location.hash = r; }
+
+function layout(route, body) {
+  const u = me(), dark = document.documentElement.dataset.theme === 'dark';
+  return `<div class="stripe"></div><header class="hdr"><div class="hdr-in">
+    <a class="brand" href="#${landing()}">${logo(46)}<span><b>PT Mikron Presisi Indonesia</b><small>Preventive Maintenance</small></span></a>
+    <nav class="nav ${ui.navOpen ? 'open' : ''}" aria-label="Menu utama">${NAV.filter(n => can(n.cap)).map(n => `<a href="#${n.h}" class="${n.m.includes(route) ? 'on' : ''}">${esc(n.label)}</a>`).join('')}</nav>
+    <div class="hdr-r"><div class="who mono">${esc(u.nama || u.username)}<br><b>${esc(u.peran)}</b></div>
+      <button class="iconbtn" id="themeBtn" title="Ganti mode terang/gelap" aria-label="Ganti mode terang/gelap">${dark ? ico.sun : ico.moon}</button>
+      <button class="iconbtn menubtn" id="menuBtn" aria-label="Buka menu" aria-expanded="${ui.navOpen}">${ico.menu}</button>
+      <button class="btn sm" id="logoutBtn">Keluar</button></div>
+  </div></header>
+  <main id="main">${body}</main>
+  <footer class="foot no-print"><span>Sistem pencatatan &amp; monitoring — tidak terhubung ke sensor/kontrol mesin CNC. Data kondisi berasal dari input pengguna.</span><span>${storageLabel()}${can('akun') ? ' · <button id="resetBtn">Kosongkan Semua Data</button>' : ''}</span></footer>`;
+}
+
+function render() {
+  let r = curRoute();
+  const app = $('#app');
+  if (!me()) {
+    if (!PUBLIC.includes(r)) { if (r !== 'login') { history.replaceState(null, '', '#login'); } r = 'login'; }
+    app.innerHTML = VIEWS[r]();
+    VIEWS[r].mount && VIEWS[r].mount();
+    bindCommon();
+    return;
+  }
+  if (r === 'login' || r === 'lupa-password' || r === 'keluar' || !r || !VIEWS[r]) { history.replaceState(null, '', '#' + landing()); r = landing(); }
+  let body;
+  if (ROUTE_CAP[r] && !can(ROUTE_CAP[r])) body = viewDenied();
+  else body = VIEWS[r]();
+  app.innerHTML = layout(r, body);
+  if (!(ROUTE_CAP[r] && !can(ROUTE_CAP[r]))) VIEWS[r].mount && VIEWS[r].mount();
+  bindCommon(); bindLayout();
+}
+function viewDenied() { return head('Akses', 'Akses ditolak') + alertBox({ type: 'bad', title: 'Menu ini tidak tersedia untuk peran Anda', msg: 'Sesuai use case, fitur ini hanya dapat diakses oleh aktor tertentu.' }) + `<a class="btn pri" href="#${landing()}">Kembali ke beranda</a>`; }
+function bindLayout() {
+  $('#themeBtn').onclick = () => { const d = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(d); Store.set(KEY_THEME, d); render(); };
+  $('#menuBtn').onclick = () => { ui.navOpen = !ui.navOpen; $('.nav').classList.toggle('open', ui.navOpen); $('#menuBtn').setAttribute('aria-expanded', ui.navOpen); };
+  $('#logoutBtn').onclick = logout;
+}
+function bindCommon() {
+  const rb = $('#resetBtn');
+  if (rb) rb.onclick = () => { if (!guard('akun')) return; confirmModal('Kosongkan semua data?', 'Semua data mesin, pencatatan harian, kerusakan, jadwal preventive, oli/coolant dan riwayat laporan akan dihapus permanen dari semua perangkat. Akun pengguna tetap disimpan. Tindakan ini tidak dapat dibatalkan.', 'Kosongkan data', async () => {
+    db = emptyData(db.AkunPengguna); await save();
+    ui.form = {}; ui.saved = {}; ui.rep.files = {}; ui.sel = { mesin: null, checkMachine: null, kerMachine: null, pm: null };
+    flash('ok', 'Semua data telah dikosongkan', 'Akun pengguna tetap tersedia. Mulai dengan menambahkan mesin di Admin Mesin.');
+    go(landing());
+  }); };
+}
+function storageLabel() {
+  const st = { synced: 'Tersinkron di semua perangkat', connecting: 'Menghubungkan penyimpanan bersama…', readonly: 'Hanya baca — perubahan tidak tersimpan ke perangkat lain', error: 'Penyimpanan bersama gagal dimuat — data hanya di perangkat ini' }[Sync.state];
+  if (!st && Api.on) return 'Server terhubung — login untuk memuat data';
+  return st || ('Data tersimpan di perangkat ini (' + ({ window: 'window.storage', local: 'localStorage', memory: 'memori sementara' }[Store.mode]) + ')');
+}
+function setTheme(t) { document.documentElement.dataset.theme = t; }
+
+/* =====================================================================
+   8. AUTENTIKASI — login(), verifyAccount(), resetPassword(), logout()
+   ===================================================================== */
+VIEWS.login = () => {
+  const L = ui.login, f = takeFlash();
+  return `<div class="login-wrap"><div style="display:flex;flex-direction:column;align-items:center;width:100%">
+    ${f ? `<div style="width:min(400px,100%)">${f}</div>` : ''}
+    <form class="lcard" id="loginForm" novalidate autocomplete="off"><i class="p1"></i><i class="p2"></i>
+      <div class="lhead">${logo(120)}<b>PT Mikron Presisi Indonesia</b><small>Preventive Maintenance</small></div>
+      <div class="fld"><label for="lu">Username</label><input class="inp ${L.field === 'u' || L.field === 'both' ? 'err' : ''}" id="lu" name="u" value="${esc(L.u)}" autocomplete="username"></div>
+      <div class="fld"><label for="lp">Password</label><input class="inp ${L.field ? 'err' : ''}" id="lp" name="p" type="password" autocomplete="current-password">
+        ${L.err ? `<div class="ferr" role="alert">${esc(L.err)}</div>` : ''}</div>
+      <button class="btn login" type="submit">${L.err ? 'Login kembali' : 'Login'}</button>
+      <div style="text-align:center;margin-top:12px"><a href="#lupa-password" style="font-size:13px">Lupa Password?</a></div>
+    </form>
+    ${!Api.on || Api.demo ? `<div class="demo"><div class="lbl">Akun demo — klik untuk mengisi otomatis</div><div class="demo-grid">
+      ${[['maintenance', 'maint123', ROLE.TM], ['operator', 'oper123', ROLE.OP], ['manager', 'mgr123', ROLE.MP]].map(a => `<button type="button" data-demo="${a[0]}|${a[1]}"><b>${a[2]}</b><span>${a[0]} / ${a[1]}</span></button>`).join('')}
+    </div></div>` : ''}
+    <div class="lfoot"><button type="button" id="themeBtnL">Mode ${document.documentElement.dataset.theme === 'dark' ? 'terang' : 'gelap'}</button><span class="small muted">${esc(storageLabel())}</span></div>
+  </div></div>`;
+};
+VIEWS.login.mount = () => {
+  const L = ui.login;
+  $('#loginForm').onsubmit = e => {
+    e.preventDefault();
+    const u = $('#lu').value.trim(), p = $('#lp').value;
+    L.u = u;
+    if (!u || !p) { L.err = 'Username dan password wajib diisi.'; L.field = !u && !p ? 'both' : !u ? 'u' : 'p'; render(); (!u ? $('#lu') : $('#lp')).focus(); return; }
+    if (Api.on) {
+      const btn = $('#loginForm button[type=submit]'); if (btn.disabled) return;
+      btn.disabled = true; btn.textContent = 'Memeriksa…';
+      Api.call('POST', 'login', { username: u, password: p }).then(j => {
+        ui.login = { u: '', err: '', field: '' };
+        Api.token = j.token; db.AkunPengguna = j.users;
+        session = { userId: j.user.id, token: j.token }; Store.set(KEY_SES, JSON.stringify(session));
+        ui.navOpen = false; go(landing()); Sync.start();
+      }).catch(e => {
+        L.err = e.code === 'unauthenticated' || e.field === 'bad_login' ? 'Login gagal. Username atau password salah. Coba lagi.' : e.message;
+        L.field = 'p'; render(); $('#lp').focus();
+      });
+      return;
+    }
+    const acc = db.AkunPengguna.find(a => a.username.toLowerCase() === u.toLowerCase());
+    if (!acc || acc.kataSandi !== p) { L.err = 'Login gagal. Username atau password salah. Coba lagi.'; L.field = 'p'; render(); $('#lp').focus(); return; }
+    ui.login = { u: '', err: '', field: '' };
+    session = { userId: acc.id }; Store.set(KEY_SES, JSON.stringify(session));
+    ui.navOpen = false; go(landing());
+  };
+  $$('[data-demo]').forEach(b => b.onclick = () => { const [u, p] = b.dataset.demo.split('|'); $('#lu').value = u; $('#lp').value = p; ui.login.err = ''; $('#lu').classList.remove('err'); $('#lp').classList.remove('err'); const fe = $('.lcard .ferr'); if (fe) fe.remove(); $('#lp').focus(); });
+  $('#themeBtnL').onclick = () => { const d = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(d); Store.set(KEY_THEME, d); render(); };
+  if (!ui.login.err) $('#lu').focus();
+};
+VIEWS['lupa-password'] = () => {
+  const S = ui.lupa;
+  let inner;
+  if (S.done) inner = `<div class="okmark">${ico.check}</div><h2 class="h-display" style="text-align:center;font-size:20px;text-transform:none;font-family:Inter,sans-serif">Kata sandi berhasil diperbarui</h2><p class="muted small" style="text-align:center">Silakan login dengan kata sandi baru untuk akun <b>${esc(S.u)}</b>.</p><button class="btn login" id="toLogin" type="button">Kembali ke Login</button>`;
+  else if (S.step === 1) inner = `<p class="small muted" style="margin-top:-8px">Pemulihan kata sandi · Langkah 1 dari 2. Masukkan username akun Anda untuk verifikasi.</p>
+    <div class="fld"><label for="fu">Username</label><input class="inp ${S.err ? 'err' : ''}" id="fu" value="${esc(S.u)}">${S.err ? `<div class="ferr" role="alert">${esc(S.err)}</div>` : ''}</div>
+    <button class="btn login" type="submit">Verifikasi akun</button>`;
+  else inner = `<p class="small muted" style="margin-top:-8px">Langkah 2 dari 2 · Akun <b>${esc(S.u)}</b> terverifikasi. Buat kata sandi baru.</p>
+    <div class="fld"><label for="fp1">Kata sandi baru</label><input class="inp ${S.err ? 'err' : ''}" id="fp1" type="password"></div>
+    <div class="fld"><label for="fp2">Ulangi kata sandi baru</label><input class="inp ${S.err ? 'err' : ''}" id="fp2" type="password">${S.err ? `<div class="ferr" role="alert">${esc(S.err)}</div>` : '<div class="hint">Minimal 6 karakter.</div>'}</div>
+    <button class="btn login" type="submit">Simpan kata sandi</button>`;
+  return `<div class="login-wrap"><div style="display:flex;flex-direction:column;align-items:center;width:100%"><form class="lcard" id="lupaForm" novalidate><i class="p1"></i><i class="p2"></i>
+    <div class="lhead">${logo(104)}<b>PT Mikron Presisi Indonesia</b><small>Lupa Password</small></div>${inner}
+    ${S.done ? '' : '<div style="text-align:center;margin-top:12px"><a href="#login" style="font-size:13px">Kembali ke Login</a></div>'}</form>
+    <p class="small muted" style="width:min(400px,100%);text-align:center;margin-top:12px">Simulasi demo: verifikasi dilakukan dengan username. Pada implementasi nyata, tautan pemulihan dikirim ke kontak akun.</p></div></div>`;
+};
+VIEWS['lupa-password'].mount = () => {
+  const S = ui.lupa;
+  if ($('#toLogin')) { $('#toLogin').onclick = () => { ui.lupa = { step: 1, u: '', err: '', done: false }; go('login'); }; return; }
+  $('#lupaForm').onsubmit = e => {
+    e.preventDefault();
+    if (S.step === 1) {
+      const u = $('#fu').value.trim(); S.u = u;
+      if (!u) { S.err = 'Username wajib diisi.'; return render(); }
+      if (Api.on) {
+        Api.call('POST', 'lupa', { username: u }).then(j => { S.u = j.username; S.err = ''; S.step = 2; render(); $('#fp1').focus(); })
+          .catch(e => { S.err = e.message; render(); });
+        return;
+      }
+      const acc = db.AkunPengguna.find(a => a.username.toLowerCase() === u.toLowerCase());
+      if (!acc) { S.err = 'Username tidak terdaftar.'; return render(); }
+      S.u = acc.username; S.err = ''; S.step = 2; render(); $('#fp1').focus();
+    } else {
+      const p1 = $('#fp1').value, p2 = $('#fp2').value;
+      if (!p1 || !p2) { S.err = 'Data belum lengkap. Isi kedua kolom kata sandi.'; return render(); }
+      if (p1.length < 6) { S.err = 'Kata sandi minimal 6 karakter.'; return render(); }
+      if (p1 !== p2) { S.err = 'Konfirmasi kata sandi tidak sama.'; return render(); }
+      if (Api.on) {
+        Api.call('POST', 'lupa', { username: S.u, kataSandi: p1 }).then(() => { S.err = ''; S.done = true; render(); })
+          .catch(e => { S.err = e.message; render(); });
+        return;
+      }
+      const acc = db.AkunPengguna.find(a => a.username === S.u); acc.kataSandi = p1; save();
+      S.err = ''; S.done = true; render();
+    }
+  };
+  const first = $('#fu') || $('#fp1'); first && first.focus();
+};
+VIEWS.keluar = () => `<div class="login-wrap"><div class="lcard" style="text-align:center"><i class="p1"></i><i class="p2"></i>
+  <div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:18px">${logo(84)}<div style="text-align:left"><b style="font-size:13px">PT Mikron Presisi Indonesia</b><br><small class="muted" style="font-size:10px;letter-spacing:.08em">PREVENTIVE MAINTENANCE</small></div></div>
+  <div class="okmark">${ico.check}</div><h2 style="margin:0 0 6px;font-size:22px">Anda berhasil keluar</h2>
+  <p class="muted small" style="margin:0 0 22px">Sesi Anda telah berakhir.<br>Silakan login kembali untuk mengakses aplikasi.</p>
+  <a class="btn login" href="#login">Kembali ke Login</a></div></div>`;
+async function logout() {
+  session = null; await Store.del(KEY_SES);
+  if (Api.on) { // data server tidak ditinggalkan di perangkat setelah keluar
+    Api.token = null; Sync.stop();
+    db = emptyData(); db.AkunPengguna = []; await Store.del(KEY_DB);
+  }
+  ui.form = {}; ui.saved = {}; ui.rep.files = {}; ui.navOpen = false;
+  go('keluar');
+}
+
+/* =====================================================================
+   9. MONITORING KONDISI MESIN — getConditionDashboard()
+   ===================================================================== */
+function monTabs(on) { return `<div class="tabs"><a class="tab ${on === 'd' ? 'on' : ''}" href="#dashboard">Dashboard kondisi mesin</a><a class="tab ${on === 'r' ? 'on' : ''}" href="#riwayat">Riwayat maintenance</a></div>`; }
+function noMachines() {
+  return `<div class="card empty-card"><div class="h-display" style="font-size:20px;margin-bottom:6px">Belum ada data mesin</div><p class="muted" style="margin:0 0 14px">Data masih kosong. ${can('mesin') ? 'Tambahkan mesin CNC terlebih dahulu di Admin Mesin, lalu pencatatan dapat dimulai.' : 'Hubungi Tim Maintenance untuk menambahkan data mesin terlebih dahulu.'}</p>${can('mesin') ? '<a class="btn pri" href="#mesin-tambah">+ Tambah mesin</a>' : ''}</div>`;
+}
+const estNote = est => est.months.length ? `Rata-rata pemakaian ${est.months.length} bulan penuh terakhir (${est.months.map(monthShort).reverse().join(', ')}), dari input penggunaan + top up saat checking harian.` : 'Estimasi akan muncul setelah ada data penggunaan minimal satu bulan penuh.';
+VIEWS.dashboard = () => {
+  const T = today(), C = compliance(30), isTM = can('mesin');
+  const cnt = k => db.Mesin.filter(m => m.conditionStatus === k).length;
+  const notChecked = db.Mesin.filter(m => m.conditionStatus !== 'Tidak Aktif' && !C.set.has(m.id + '|' + T));
+  const late = db.KelolaPreventiveMaintenance.filter(isLate).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+  const soon = db.KelolaPreventiveMaintenance.filter(p => p.executionStatus !== 'Selesai' && p.scheduledDate >= T && p.scheduledDate <= addDays(T, 3)).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+  const est = estimate();
+  const prob = db.Mesin.filter(m => m.conditionStatus === 'Bermasalah' || m.conditionStatus === 'Dalam Perbaikan');
+  const heatRows = db.Mesin.map(m => `<div class="hn">${esc(m.machineName)}</div><div class="cells">${Array.from({ length: 30 }, (_, i) => { const ds = addDays(C.start, i); const emptyDay = !db.Mesin.some(x => C.set.has(x.id + '|' + ds)); const y = C.set.has(m.id + '|' + ds); return `<span class="c ${y ? 'y' : emptyDay ? 'e' : ''}" title="${esc(m.machineName)} · ${fmtD(ds)} · ${y ? 'sudah dicek' : 'belum dicek'}"></span>`; }).join('')}</div>`).join('');
+  const lastPM = mid => db.KelolaPreventiveMaintenance.filter(p => p.machine_id === mid && p.executionStatus !== 'Selesai').sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate))[0];
+  if (!db.Mesin.length) return head('Monitoring / Dashboard kondisi mesin', 'Dashboard kondisi mesin') + takeFlash() + monTabs('d') + noMachines() +
+    `<div class="card"><h2>Langkah awal</h2><ol class="steps"><li><b>Admin Mesin</b> — tambahkan seluruh mesin CNC (nomor, nama, nomor seri).</li><li><b>Instruksi Preventive</b> — buat jadwal preventive maintenance beserta checklist tugasnya.</li><li><b>Pencatatan Harian</b> — catat checking oli slideway &amp; coolant setiap hari.</li><li><b>Status &amp; Solusi</b> — operator dan tim maintenance mencatat kerusakan beserta solusinya.</li><li><b>Laporan Mingguan</b> — rekap dibuat otomatis dan dapat diunduh sebagai Excel/PDF.</li></ol></div>`;
+  return head('Monitoring / Dashboard kondisi mesin', 'Dashboard kondisi mesin') + takeFlash() + monTabs('d') +
+  `<div class="grid g4" style="margin-bottom:16px">
+    <div class="kpi"><div class="lbl">Total mesin CNC</div><div class="v">${db.Mesin.length}</div><div class="d">${cnt('Aktif')} aktif · ${cnt('Tidak Aktif')} tidak aktif</div></div>
+    <div class="kpi ${prob.length ? 'alertk' : ''}"><div class="lbl">Mesin bermasalah</div><div class="v">${prob.length}</div><div class="d">${cnt('Bermasalah')} bermasalah · ${cnt('Dalam Perbaikan')} dalam perbaikan</div></div>
+    <div class="kpi"><div class="lbl">Kepatuhan checking 30 hari</div><div class="v">${Math.round(C.pct)}<small>%</small></div><div class="meter"><i style="width:${C.pct.toFixed(1)}%"></i></div><div class="d">${C.done} dari ${C.expected} pengecekan · ${C.empty} hari tanpa catatan</div></div>
+    <div class="kpi ${late.length ? 'alertk' : ''}"><div class="lbl">PM terlambat</div><div class="v">${late.length}</div><div class="d">${soon.length} jadwal jatuh tempo ≤ 3 hari</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="card-h"><h2>Pengingat hari ini</h2><span class="mono small muted">${fmtD(T)}</span></div>
+      <div class="lbl">Mesin belum dicek hari ini (${notChecked.length})</div>
+      <div class="chips" style="margin-bottom:14px">${notChecked.length ? notChecked.map(m => isTM ? `<button class="chip" data-gocheck="${m.id}" title="Input checking ${esc(m.machineName)}">${esc(m.machineName)}</button>` : `<span class="chip">${esc(m.machineName)}</span>`).join('') : '<span class="chip ok">Semua mesin sudah dicek</span>'}</div>
+      <div class="lbl">Preventive maintenance terlambat / segera jatuh tempo</div>
+      <ul class="rem">${[...late, ...soon].slice(0, 7).map(p => `<li><span><b>${esc(mname(p.machine_id))}</b> · ${esc(parseIns(p.instruction).title)}<br><span class="small muted">Jadwal ${fmtD(p.scheduledDate)}${isLate(p) ? ` · terlambat ${diffDays(T, p.scheduledDate)} hari` : ''}</span></span>${isTM ? `<button class="lnk" data-gopm="${p.id}">Lihat detail</button>` : pmBadge(p)}</li>`).join('') || '<li class="muted">Tidak ada jadwal terlambat atau jatuh tempo.</li>'}</ul>
+    </div>
+    <div class="card"><div class="card-h"><h2>Oli &amp; coolant</h2>${isTM ? '<a class="lnk" href="#oli">Lihat rekap</a>' : ''}</div>
+      <div class="grid g2">
+        <div><div class="lbl">Estimasi oli slideway · ${esc(monthLabel(est.next))}</div><div class="h-display" style="font-size:30px">${est.slideway} L</div></div>
+        <div><div class="lbl">Estimasi coolant · ${esc(monthLabel(est.next))}</div><div class="h-display" style="font-size:30px;color:var(--red)">${est.coolant} L</div></div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">${esc(estNote(est))}</p>
+      <div class="hr"></div>
+      <div class="lbl">Mesin perlu perhatian</div>
+      <ul class="rem">${prob.map(m => { const k = db.CatatKerusakanMesin.filter(x => x.machine_id === m.id).sort((a, b) => b.reportDate.localeCompare(a.reportDate))[0]; return `<li><span><b>${esc(m.machineName)}</b><br><span class="small muted">${esc(k ? k.damageInfo : 'Belum ada catatan kerusakan')}</span></span>${condBadge(m.conditionStatus)}</li>`; }).join('') || '<li class="muted">Semua mesin dalam kondisi aktif.</li>'}</ul>
+    </div>
+  </div>
+  <div class="card"><div class="card-h"><h2>Kepatuhan checking harian · 30 hari</h2><span class="mono small muted">${fmtD(C.start)} – ${fmtD(T)}</span></div>
+    <div class="heat">${heatRows}<div></div><div class="ax"><span>${fmtD(C.start).slice(0, 5)}</span><span>${fmtD(addDays(C.start, 15)).slice(0, 5)}</span><span>Hari ini</span></div></div>
+    <div class="legend"><span><i style="background:var(--heat-ok)"></i>Sudah dicek</span><span><i style="background:var(--heat-no)"></i>Belum dicek</span><span><i style="background:var(--heat-na);outline:1px dashed var(--line-2)"></i>Hari tanpa pencatatan sama sekali</span></div>
+  </div>
+  <div class="card"><div class="card-h"><h2>Kondisi seluruh mesin</h2><span class="small muted">Klik kartu untuk ${isTM ? 'detail mesin' : 'riwayat maintenance'}</span></div>
+    <div class="mgrid">${db.Mesin.map(m => { const lc = lastCheck(m.id), np = lastPM(m.id); return `<button class="mcard ${condCls(m.conditionStatus)}" data-mcard="${m.id}"><div class="row" style="justify-content:space-between"><span class="nm">${esc(m.machineName)}</span></div><div class="small muted" style="margin:-2px 0 6px">${esc(m.machineModel || '—')}</div>${condBadge(m.conditionStatus)}<dl><dt>Checking terakhir</dt><dd>${lc ? fmtD(lc.checkDate) : '—'}</dd><dt>Top up S/C</dt><dd>${lc ? `${lc.slidewayOilLevel} L / ${lc.coolantLevel} L` : '—'}</dd><dt>PM berikutnya</dt><dd style="${np && isLate(np) ? 'color:var(--red);font-weight:600' : ''}">${np ? fmtD(np.scheduledDate) : '—'}</dd></dl></button>`; }).join('')}</div>
+  </div>`;
+};
+VIEWS.dashboard.mount = () => {
+  $$('[data-gocheck]').forEach(b => b.onclick = () => { ui.sel.checkMachine = +b.dataset.gocheck; ui.form.checking = null; ui.saved.checking = null; go('checking'); });
+  $$('[data-gopm]').forEach(b => b.onclick = () => { ui.sel.pm = +b.dataset.gopm; go('preventive-detail'); });
+  $$('[data-mcard]').forEach(b => b.onclick = () => { const id = +b.dataset.mcard; if (can('mesin')) { ui.sel.mesin = id; go('mesin-detail'); } else { ui.filt.rwMesin = String(id); go('riwayat'); } });
+};
+
+/* Riwayat maintenance — getMaintenanceHistory(machineId) */
+function maintHistory(mid) {
+  const ev = [];
+  const ok = x => !mid || x.machine_id === mid;
+  db.PengecekanHarian.filter(ok).forEach(c => ev.push({ d: c.checkDate, m: c.machine_id, j: 'Checking harian', k: `Top up oli slideway ${c.slidewayOilLevel} L · coolant ${c.coolantLevel} L`, by: c.recorded_by_user_id }));
+  db.CatatKerusakanMesin.filter(ok).forEach(k => ev.push({ d: k.reportDate, m: k.machine_id, j: 'Kerusakan', k: `${k.status ? k.status + ' · ' : ''}${k.damageInfo} — Solusi: ${k.solution}`, by: k.recorded_by_user_id }));
+  db.KelolaPreventiveMaintenance.filter(ok).filter(p => p.scheduledDate <= today() || p.executionStatus !== 'Terjadwal').forEach(p => ev.push({ d: p.scheduledDate, m: p.machine_id, j: 'Preventive', k: `${pmCode(p)} · ${parseIns(p.instruction).title} — ${isLate(p) ? 'Terlambat, ' : ''}${p.executionStatus}${p.executionDate ? ` (dilaksanakan ${fmtD(p.executionDate)})` : ''}${p.executionNote ? ' · ' + p.executionNote : ''}`, by: p.updated_by_user_id }));
+  db.KelolaDataOliCoolant.filter(ok).forEach(u => ev.push({ d: u.usageDate, m: u.machine_id, j: 'Oli/Coolant', k: `Penggunaan ${u.fluidType} ${u.amount} L`, by: u.recorded_by_user_id }));
+  return ev.sort((a, b) => b.d.localeCompare(a.d));
+}
+VIEWS.riwayat = () => {
+  const F = ui.filt, mid = F.rwMesin ? +F.rwMesin : null;
+  let ev = maintHistory(mid);
+  if (F.rwJenis) ev = ev.filter(e => e.j === F.rwJenis);
+  if (F.rwPeriode !== 'semua') { const s = addDays(today(), -(+F.rwPeriode - 1)); ev = ev.filter(e => e.d >= s); }
+  const total = ev.length; const shown = ev.slice(0, 250);
+  const m = mid && mesinById(mid);
+  return head('Monitoring / Riwayat maintenance', 'Riwayat maintenance mesin') + takeFlash() + monTabs('r') +
+  `<div class="card"><div class="grid g3">
+    ${fld('Mesin', `<select class="inp" id="rwM">${opts(mesinOpts(), F.rwMesin, 'Semua mesin')}</select>`)}
+    ${fld('Jenis catatan', `<select class="inp" id="rwJ">${opts(['Checking harian', 'Kerusakan', 'Preventive', 'Oli/Coolant'], F.rwJenis, 'Semua jenis')}</select>`)}
+    ${fld('Periode', `<select class="inp" id="rwP">${opts([{ v: '7', l: '7 hari terakhir' }, { v: '30', l: '30 hari terakhir' }, { v: '90', l: '90 hari terakhir' }, { v: 'semua', l: 'Semua' }], F.rwPeriode)}</select>`)}
+  </div></div>
+  ${m ? `<div class="card"><div class="card-h"><div><h2 style="margin-bottom:4px">${esc(m.machineName)}</h2><span class="small muted">Diperbarui oleh ${esc(uname(m.updated_by_user_id))}</span></div>${condBadge(m.conditionStatus)}</div>
+    <div class="grid g4 small"><div><div class="lbl">Checking</div>${db.PengecekanHarian.filter(c => c.machine_id === mid).length} catatan</div><div><div class="lbl">Kerusakan</div>${db.CatatKerusakanMesin.filter(c => c.machine_id === mid).length} log</div><div><div class="lbl">PM selesai</div>${db.KelolaPreventiveMaintenance.filter(p => p.machine_id === mid && p.executionStatus === 'Selesai').length} jadwal</div><div><div class="lbl">PM terlambat</div>${db.KelolaPreventiveMaintenance.filter(p => p.machine_id === mid && isLate(p)).length} jadwal</div></div></div>` : ''}
+  <div class="card"><div class="card-h"><h2>Catatan pemeliharaan</h2><span class="small muted">${total} catatan${total > shown.length ? ` · ${shown.length} terbaru ditampilkan` : ''}</span></div>
+  ${table([{ t: 'Tanggal' }, { t: 'Mesin' }, { t: 'Jenis' }, { t: 'Keterangan' }, { t: 'Petugas' }], shown.map(e => `<tr><td class="nw">${fmtD(e.d)}</td><td class="nw">${esc(mname(e.m))}</td><td class="nw">${esc(e.j)}</td><td>${esc(e.k)}</td><td>${esc(uname(e.by))}</td></tr>`), 'Belum ada riwayat untuk filter ini.')}</div>`;
+};
+VIEWS.riwayat.mount = () => { [['#rwM', 'rwMesin'], ['#rwJ', 'rwJenis'], ['#rwP', 'rwPeriode']].forEach(([s, k]) => $(s).onchange = e => { ui.filt[k] = e.target.value; render(); }); };
+
+/* =====================================================================
+   10. ADMIN MESIN (Kelola Data Mesin) — listMachines, addMachine,
+       updateMachine, getMachineDetail, validateMachineData
+   ===================================================================== */
+const mesinRefTable = (m, note) => table([{ t: 'Nomor mesin' }, { t: 'Nama mesin' }, { t: 'Nomor seri' }, { t: 'Status' }, { t: 'Catatan' }], [`<tr><td>${esc(m.machineName)}</td><td>${esc(m.machineModel || '—')}</td><td>${esc(m.serialNumber || '—')}</td><td>${esc(m.conditionStatus)}</td><td style="color:var(--red)">${esc(note)}</td></tr>`]);
+VIEWS.mesin = () => {
+  const s = ui.saved.mesin; ui.saved.mesin = null;
+  return head('Admin / Kelola daftar mesin', 'Kelola daftar mesin') + takeFlash() +
+  `<div class="card"><div class="card-h"><h2>Daftar mesin${s ? ' terbaru' : ''}</h2><button class="btn pri" id="addM">+ Tambah mesin</button></div>
+  ${table([{ t: 'Nomor mesin' }, { t: 'Nama mesin' }, { t: 'Nomor seri' }, { t: 'Status' }, { t: 'Aksi' }], db.Mesin.map(m => `<tr class="${s && s.id === m.id ? 'hl' : ''}"><td><b>${esc(m.machineName)}</b></td><td>${esc(m.machineModel || '—')}</td><td class="mono small">${esc(m.serialNumber || '—')}</td><td>${condBadge(m.conditionStatus)}</td><td class="nw"><button class="lnk" data-det="${m.id}">Detail</button> · <button class="lnk" data-edt="${m.id}">Edit</button></td></tr>`), 'Belum ada mesin.')}
+  ${s ? `<div class="row mt"><button class="btn pri" data-det="${s.id}">Lihat detail ${esc(s.name)}</button><button class="btn" id="backList">Kembali ke daftar</button></div>` : ''}</div>`;
+};
+VIEWS.mesin.mount = () => {
+  $('#addM').onclick = () => { ui.form.mesin = null; go('mesin-tambah'); };
+  $$('[data-det]').forEach(b => b.onclick = () => { ui.sel.mesin = +b.dataset.det; go('mesin-detail'); });
+  $$('[data-edt]').forEach(b => b.onclick = () => { ui.sel.mesin = +b.dataset.edt; ui.form.mesin = null; go('mesin-edit'); });
+  const bl = $('#backList'); if (bl) bl.onclick = () => render();
+};
+function mesinForm(mode) {
+  const m = mode === 'edit' ? mesinById(ui.sel.mesin) : null;
+  const F = ui.form.mesin || { v: { machineName: m ? m.machineName : '', machineModel: m ? m.machineModel || '' : '', serialNumber: m ? m.serialNumber || '' : '', conditionStatus: m ? m.conditionStatus : 'Aktif' }, e: {} };
+  ui.form.mesin = F;
+  const invalid = Object.keys(F.e).length;
+  return head('Admin / Kelola daftar mesin', invalid ? 'Validasi data mesin' : mode === 'edit' ? 'Edit mesin' : 'Tambah mesin') +
+  (invalid ? alertBox({ type: 'bad', title: 'Data mesin belum valid', msg: mode === 'edit' ? 'Nomor mesin wajib diisi. Data lama tetap tersimpan; perbaiki isian lalu simpan kembali.' : 'Kolom wajib belum diisi dengan benar. Perbaiki isian lalu simpan kembali.' }) : '') +
+  `<form class="card" id="mForm" novalidate><h2>${mode === 'edit' ? `Edit data — ${esc(m.machineName)}` : 'Tambah data mesin'}</h2><p class="sub">${mode === 'edit' ? 'Perbarui informasi mesin. ' : ''}Nomor mesin wajib diisi dan tidak boleh sama dengan mesin lain.</p>
+    <div class="grid g4">
+      ${fld('Nomor mesin', `<input class="inp ${F.e.machineName ? 'err' : ''}" name="machineName" value="${esc(F.v.machineName)}" placeholder="contoh: MC 24" maxlength="20">`, F.e.machineName, true)}
+      ${fld('Nama mesin (opsional)', `<input class="inp" name="machineModel" value="${esc(F.v.machineModel)}" placeholder="contoh: HAAS EC400" maxlength="40">`)}
+      ${fld('Nomor seri (opsional)', `<input class="inp" name="serialNumber" value="${esc(F.v.serialNumber)}" placeholder="contoh: 2053487" maxlength="30">`)}
+      ${fld('Status', `<select class="inp ${F.e.conditionStatus ? 'err' : ''}" name="conditionStatus">${opts(KONDISI, F.v.conditionStatus, '— Pilih status —')}</select>`, F.e.conditionStatus, true)}
+    </div>
+    ${m ? `<p class="small muted">Status: ${esc(m.conditionStatus)} · Nama sebelumnya: ${esc(m.machineModel || m.machineName)}</p>` : ''}
+    <div class="row mt"><button class="btn pri" type="submit">${invalid ? 'Simpan kembali' : mode === 'edit' ? 'Simpan perubahan' : 'Simpan'}</button><button class="btn" type="button" id="mCancel">Batal</button></div></form>
+  ${m ? `<div class="card"><h2>Referensi mesin terpilih</h2>${mesinRefTable(m, 'Data sebelum perubahan')}</div>` : ''}`;
+}
+function mesinMount(mode) {
+  $('#mCancel').onclick = () => { ui.form.mesin = null; go(mode === 'edit' ? 'mesin-detail' : 'mesin'); };
+  $('#mForm').onsubmit = e => {
+    e.preventDefault(); if (!guard('mesin')) return;
+    const f = e.target, v = { machineName: f.machineName.value.trim().replace(/\s+/g, ' '), machineModel: f.machineModel.value.trim(), serialNumber: f.serialNumber.value.trim(), conditionStatus: f.conditionStatus.value }, er = {};
+    if (!v.machineName) er.machineName = 'Nomor mesin wajib diisi.';
+    else if (db.Mesin.some(x => x.machineName.toLowerCase() === v.machineName.toLowerCase() && !(mode === 'edit' && x.id === ui.sel.mesin))) er.machineName = 'Nomor mesin sudah digunakan mesin lain.';
+    if (!KONDISI.includes(v.conditionStatus)) er.conditionStatus = 'Status wajib dipilih.';
+    if (Object.keys(er).length) { ui.form.mesin = { v, e: er }; render(); window.scrollTo(0, 0); return; }
+    const uid = me().id; let m, before = '';
+    if (mode === 'edit') { m = mesinById(ui.sel.mesin); before = m.machineModel || m.machineName; Object.assign(m, v, { updated_by_user_id: uid }); }
+    else { m = { id: nextId('Mesin'), ...v, created_by_user_id: uid, updated_by_user_id: uid }; db.Mesin.push(m); }
+    save(); ui.form.mesin = null; ui.saved.mesin = { id: m.id, name: m.machineName };
+    flash('ok', 'Data mesin berhasil disimpan', `${mfull(m.id)}${m.serialNumber ? ` · Nomor seri ${m.serialNumber}` : ''}. ${mode === 'edit' ? `Perubahan data (sebelumnya: ${before}) ditampilkan pada daftar.` : 'Mesin baru ditambahkan ke daftar.'}`);
+    go('mesin');
+  };
+}
+VIEWS['mesin-tambah'] = () => mesinForm('add');
+VIEWS['mesin-tambah'].mount = () => mesinMount('add');
+VIEWS['mesin-edit'] = () => { if (!mesinById(ui.sel.mesin)) { setTimeout(() => go('mesin')); return ''; } return mesinForm('edit'); };
+VIEWS['mesin-edit'].mount = () => { if ($('#mForm')) mesinMount('edit'); };
+VIEWS['mesin-detail'] = () => {
+  const m = mesinById(ui.sel.mesin); if (!m) { setTimeout(() => go('mesin')); return ''; }
+  const lc = lastCheck(m.id), lk = db.CatatKerusakanMesin.filter(k => k.machine_id === m.id).sort((a, b) => b.reportDate.localeCompare(a.reportDate))[0];
+  const np = db.KelolaPreventiveMaintenance.filter(p => p.machine_id === m.id && p.executionStatus !== 'Selesai').sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate))[0];
+  const ro = (l, v) => fld(l, `<input class="inp" readonly value="${esc(v)}">`);
+  const desc = { 'Aktif': 'Mesin aktif dan tersedia untuk pencatatan harian, log kerusakan, serta jadwal preventive.', 'Bermasalah': 'Mesin sedang bermasalah. Lihat log kerusakan pada menu Status & Solusi.', 'Dalam Perbaikan': 'Mesin sedang dalam perbaikan. Lanjutkan sesuai solusi penanganan yang tercatat.', 'Tidak Aktif': 'Mesin tidak aktif dan tidak dihitung dalam kepatuhan checking harian.' }[m.conditionStatus] || '';
+  return head('Admin / Kelola daftar mesin', 'Detail mesin') + takeFlash() +
+  `<div class="card"><div class="card-h"><div><h2 class="h-display" style="font-size:22px;margin-bottom:2px">${esc(mfull(m.id))}</h2><span class="mono small muted">Nomor seri ${esc(m.serialNumber || '—')}</span></div>${condBadge(m.conditionStatus)}</div>
+    <div class="grid g3">${ro('Nomor mesin', m.machineName)}${ro('Nama mesin', m.machineModel || '—')}${ro('Nomor seri', m.serialNumber || '—')}</div>
+    <p class="small muted mt">${esc(desc)}</p>
+    <div class="row"><button class="btn pri" id="edM">Edit mesin</button><a class="btn" href="#mesin">Kembali ke daftar</a><button class="btn ghost" id="rwM2">Lihat riwayat maintenance</button></div></div>
+  <div class="card"><h2>Referensi mesin terpilih</h2>${mesinRefTable(m, `Dibuat ${uname(m.created_by_user_id)} · diperbarui ${uname(m.updated_by_user_id)}`)}</div>
+  <div class="card"><h2>Ringkasan pemeliharaan</h2>${table([{ t: 'Checking terakhir' }, { t: 'Slideway / coolant' }, { t: 'Kerusakan terakhir' }, { t: 'PM berikutnya' }], [`<tr><td>${lc ? fmtD(lc.checkDate) : '—'}</td><td>${lc ? `${lc.slidewayOilLevel} L / ${lc.coolantLevel} L` : '—'}</td><td>${lk ? `${fmtD(lk.reportDate)} · ${esc(lk.damageInfo)}` : '—'}</td><td>${np ? `${fmtD(np.scheduledDate)} ${pmBadge(np)}` : '—'}</td></tr>`])}</div>`;
+};
+VIEWS['mesin-detail'].mount = () => { if (!$('#edM')) return; $('#edM').onclick = () => { ui.form.mesin = null; go('mesin-edit'); }; $('#rwM2').onclick = () => { ui.filt.rwMesin = String(ui.sel.mesin); go('riwayat'); }; };
+
+/* =====================================================================
+   11. PENCATATAN HARIAN (Checking Harian) — inputCheck, editCheck, validateCheck
+   ===================================================================== */
+const fmtSize = b => b >= 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+function photoBox(v) {
+  return `<div class="filebox"><span class="phTxt">${v.photoName ? `${esc(v.photoName)} · ${esc(v.photoSize)}` : 'Belum dipilih'}</span><span class="row" style="gap:8px"><label class="lnk" style="cursor:pointer">${v.photoName ? 'Ganti file' : 'Pilih file'}<input type="file" accept="image/*" class="phIn" hidden></label>${v.photoName ? '<button type="button" class="lnk phDel">Hapus</button>' : ''}</span></div>`;
+}
+function bindPhoto(F, root) {
+  const inp = $('.phIn', root), del = $('.phDel', root), box = $('.filebox', root);
+  if (inp) inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; F.v.photoName = f.name; F.v.photoSize = fmtSize(f.size); box.outerHTML = photoBox(F.v); bindPhoto(F, root); };
+  if (del) del.onclick = () => { F.v.photoName = ''; F.v.photoSize = ''; box.outerHTML = photoBox(F.v); bindPhoto(F, root); };
+}
+VIEWS.checking = () => {
+  if (!db.Mesin.length) return head('Input & edit / Checking harian', 'Pencatatan harian') + takeFlash() + noMachines();
+  const T = today();
+  if (!mesinById(ui.sel.checkMachine)) ui.sel.checkMachine = db.Mesin[0]?.id;
+  const mid = ui.sel.checkMachine, m = mesinById(mid);
+  const F = ui.form.checking || { editId: null, v: { machine_id: mid, checkDate: T, slidewayOilLevel: '', coolantLevel: '', note: '', photoName: '', photoSize: '' }, e: {} };
+  ui.form.checking = F;
+  const s = ui.saved.checking;
+  const checkedToday = new Set(db.PengecekanHarian.filter(c => c.checkDate === T).map(c => c.machine_id));
+  const fm = ui.filt.chkMesin || String(mid);
+  const rows = db.PengecekanHarian.filter(c => fm === 'semua' || c.machine_id === +fm).sort((a, b) => b.checkDate.localeCompare(a.checkDate) || b.id - a.id).slice(0, 60);
+  const invalid = Object.keys(F.e).length;
+  let main;
+  if (s && !invalid) {
+    const c = db.PengecekanHarian.find(x => x.id === s.id), cm = mesinById(c.machine_id);
+    main = alertBox({ type: 'ok', title: s.edit ? 'Checking berhasil diperbarui' : 'Checking berhasil disimpan', msg: `${cm.machineName} · ${fmtD(c.checkDate)} · Slideway ${c.slidewayOilLevel} L · Coolant ${c.coolantLevel} L. ${c.photoName || c.note ? 'Bukti dan catatan tersimpan bersama pencatatan.' : ''}` }) +
+      `<div class="card"><h2>Ringkasan checking — ${esc(cm.machineName)}</h2><p style="margin:0">${fmtD(c.checkDate)} · ${esc(cm.machineModel || '—')} · Nomor seri ${esc(cm.serialNumber || '—')} · Dicatat oleh ${esc(uname(c.recorded_by_user_id))}</p>
+      <p style="margin:6px 0 0">Slideway: <b>${c.slidewayOilLevel} L</b> &nbsp;|&nbsp; Coolant: <b>${c.coolantLevel} L</b> &nbsp;|&nbsp; Bukti: ${esc(c.photoName || '—')}</p>${c.note ? `<p class="small muted" style="margin:6px 0 0">Catatan: ${esc(c.note)}</p>` : ''}</div>`;
+  } else {
+    main = (invalid ? alertBox({ type: 'bad', title: 'Checking belum tersimpan', msg: `${Object.values(F.e)[0]} Perbaiki nilai lalu tekan Simpan kembali; isian lain tetap dipertahankan.` }) : '') +
+    `<form class="card" id="cForm" novalidate><h2>Input / edit checking — ${esc(m?.machineName || '')}</h2>
+      <div class="grid g4">
+        ${fld('Mesin', `<select class="inp ${F.e.machine_id ? 'err' : ''}" name="machine_id">${opts(mesinOpts(), F.v.machine_id, '— Pilih mesin —')}</select>`, F.e.machine_id, true)}
+        ${fld('Tanggal', `<input class="inp ${F.e.checkDate ? 'err' : ''}" type="date" name="checkDate" value="${esc(F.v.checkDate)}" max="${T}">`, F.e.checkDate, true)}
+        ${fld('Oli slideway (L)', `<input class="inp ${F.e.slidewayOilLevel ? 'err' : ''}" name="slidewayOilLevel" inputmode="numeric" value="${esc(F.v.slidewayOilLevel)}" placeholder="0">`, F.e.slidewayOilLevel, true)}
+        ${fld('Coolant (L)', `<input class="inp ${F.e.coolantLevel ? 'err' : ''}" name="coolantLevel" inputmode="numeric" value="${esc(F.v.coolantLevel)}" placeholder="0">`, F.e.coolantLevel, true)}
+      </div>
+      <div class="grid g2 mt">
+        ${fld('Foto bukti', photoBox(F.v))}
+        ${fld('Catatan', `<input class="inp" name="note" value="${esc(F.v.note)}" placeholder="contoh: top up selesai, level pelumas dan coolant normal" maxlength="160">`)}
+      </div>
+      <div class="row mt"><button class="btn pri" type="submit">${invalid ? 'Simpan kembali' : 'Simpan checking'}</button><button class="btn" type="button" id="cCancel">Batal</button></div>
+      <p class="small muted" style="margin:10px 0 0">${F.editId ? `Mode edit — mengubah pencatatan ${esc(mname(+F.v.machine_id))} tanggal ${fmtD(F.v.checkDate)}.` : 'Mode tambah · Gunakan Edit pada riwayat untuk membuka data lama di formulir yang sama, lalu simpan perubahan.'}</p></form>`;
+  }
+  const note = s && !invalid ? `Pencatatan ${fmtD(db.PengecekanHarian.find(x => x.id === s.id).checkDate)} juga tampil sebagai data bersama pada penggunaan oli/coolant, bukan transaksi kedua.` : `Riwayat sebelumnya dapat diedit. ${checkedToday.has(mid) ? 'Pencatatan hari ini sudah tersimpan.' : `Pencatatan ${fmtD(T)} belum disimpan.`}`;
+  return head('Input & edit / Checking harian', 'Pencatatan harian') + takeFlash() +
+  `<div class="split">${mlist(mid, 'cm', x => checkedToday.has(x.id) ? { cls: 'ok', txt: 'Sudah dicek hari ini' } : x.conditionStatus === 'Tidak Aktif' ? { cls: 'grey', txt: 'Tidak aktif' } : { cls: 'bad', txt: 'Belum dicek' })}
+  <div>${main}
+    <div class="card"><div class="card-h"><h2>Semua pencatatan</h2><select class="inp" id="chkF" style="width:auto;min-height:36px;padding:5px 9px" aria-label="Filter mesin">${opts([{ v: 'semua', l: 'Semua mesin' }, ...db.Mesin.map(x => ({ v: x.id, l: x.machineName }))], fm)}</select></div>
+    ${table([{ t: 'Tanggal' }, { t: 'No MC' }, { t: 'Slideway (L)', num: 1 }, { t: 'Coolant (L)', num: 1 }, { t: 'Catatan' }, { t: 'Foto' }, { t: 'Aksi' }], rows.map(c => `<tr class="${F.editId === c.id || (s && s.id === c.id) ? 'hl' : ''}"><td class="nw">${fmtD(c.checkDate)}</td><td class="nw">${esc(mname(c.machine_id))}</td><td class="num">${c.slidewayOilLevel}</td><td class="num">${c.coolantLevel}</td><td>${esc(c.note || '—')}</td><td class="small" style="overflow-wrap:anywhere">${esc(c.photoName || '—')}</td><td><button class="lnk" data-ced="${c.id}">Edit</button></td></tr>`), 'Belum ada pencatatan untuk mesin ini.')}
+    <p class="small muted" style="margin:8px 0 0">${esc(note)}</p></div>
+    ${s && !invalid ? `<div class="row"><button class="btn pri" id="chkNext">Input checking berikutnya</button><button class="btn" id="chkEditSaved" data-cid="${s.id}">Edit pencatatan tersimpan</button></div>` : ''}
+  </div></div>`;
+};
+function openCheckEdit(id) { const c = db.PengecekanHarian.find(x => x.id === id); if (!c) return; ui.sel.checkMachine = c.machine_id; ui.saved.checking = null; ui.form.checking = { editId: c.id, v: { machine_id: c.machine_id, checkDate: c.checkDate, slidewayOilLevel: String(c.slidewayOilLevel), coolantLevel: String(c.coolantLevel), note: c.note || '', photoName: c.photoName || '', photoSize: c.photoSize || '' }, e: {} }; render(); window.scrollTo(0, 0); }
+function readCheck(f, F) { return { machine_id: f.machine_id.value, checkDate: f.checkDate.value, slidewayOilLevel: f.slidewayOilLevel.value, coolantLevel: f.coolantLevel.value, note: f.note.value.trim(), photoName: F.v.photoName || '', photoSize: F.v.photoSize || '' }; }
+VIEWS.checking.mount = () => {
+  if (!db.Mesin.length) return;
+  $$('[data-cm]').forEach(b => b.onclick = () => { ui.sel.checkMachine = +b.dataset.cm; ui.filt.chkMesin = ''; ui.saved.checking = null; ui.form.checking = null; render(); });
+  $$('[data-ced]').forEach(b => b.onclick = () => openCheckEdit(+b.dataset.ced));
+  $('#chkF').onchange = e => { ui.filt.chkMesin = e.target.value; render(); };
+  if ($('#chkNext')) {
+    $('#chkNext').onclick = () => { const done = new Set(db.PengecekanHarian.filter(c => c.checkDate === today()).map(c => c.machine_id)); ui.sel.checkMachine = db.Mesin.map(m => m.id).find(i => !done.has(i)) || ui.sel.checkMachine; ui.saved.checking = null; ui.form.checking = null; ui.filt.chkMesin = ''; render(); window.scrollTo(0, 0); };
+    $('#chkEditSaved').onclick = e => openCheckEdit(+e.currentTarget.dataset.cid);
+  }
+  const form = $('#cForm'); if (!form) return;
+  const F = ui.form.checking;
+  bindPhoto(F, form);
+  form.machine_id.onchange = e => { const v = +e.target.value; if (v && !F.editId) { ui.sel.checkMachine = v; F.v = { ...readCheck(form, F), machine_id: v }; render(); } };
+  $('#cCancel').onclick = () => { ui.form.checking = null; render(); };
+  form.onsubmit = e => {
+    e.preventDefault(); if (!guard('checking')) return;
+    const v = readCheck(form, F), er = {};
+    if (!v.machine_id) er.machine_id = 'Mesin wajib dipilih.';
+    if (!v.checkDate) er.checkDate = 'Tanggal wajib diisi.'; else if (v.checkDate > today()) er.checkDate = 'Tanggal tidak boleh melebihi hari ini.';
+    [['slidewayOilLevel', 'Oli slideway'], ['coolantLevel', 'Coolant']].forEach(([k, l]) => { const s = String(v[k]).trim(); if (s === '') er[k] = `${l} wajib diisi.`; else if (/^-/.test(s)) er[k] = `${l} tidak boleh negatif. Masukkan angka 0 atau lebih.`; else if (!isInt(s)) er[k] = `${l} harus berupa angka. Masukkan angka 0 atau lebih.`; });
+    if (!er.machine_id && !er.checkDate) { const dup = db.PengecekanHarian.find(c => c.machine_id === +v.machine_id && c.checkDate === v.checkDate && c.id !== F.editId); if (dup) er.checkDate = `Checking ${mname(+v.machine_id)} tanggal ${fmtD(v.checkDate)} sudah ada — gunakan Edit pada riwayat.`; }
+    if (Object.keys(er).length) { F.v = v; F.e = er; render(); window.scrollTo(0, 0); return; }
+    const rec = { machine_id: +v.machine_id, checkDate: v.checkDate, slidewayOilLevel: +v.slidewayOilLevel, coolantLevel: +v.coolantLevel, recorded_by_user_id: me().id, note: v.note, photoName: v.photoName, photoSize: v.photoSize };
+    let id;
+    if (F.editId) { const c = db.PengecekanHarian.find(x => x.id === F.editId); Object.assign(c, rec); id = c.id; }
+    else { id = nextId('PengecekanHarian'); db.PengecekanHarian.push({ id, ...rec }); }
+    save(); ui.saved.checking = { id, edit: !!F.editId }; ui.sel.checkMachine = rec.machine_id; ui.form.checking = null; ui.filt.chkMesin = ''; render(); window.scrollTo(0, 0);
+  };
+};
+
+/* =====================================================================
+   12. STATUS & SOLUSI (Catat Kerusakan Mesin) — inputDamage, inputSolution,
+       validateCompleteness
+   ===================================================================== */
+const kerToCond = s => s === 'Selesai diperbaiki' ? 'Aktif' : s;
+const kerBadge = s => `<span class="badge b-${s === 'Bermasalah' ? 'bad' : s === 'Dalam Perbaikan' ? 'warn' : 'ok'}">${esc(s || '—')}</span>`;
+VIEWS.kerusakan = () => {
+  if (!db.Mesin.length) return head('Status & riwayat / Catat kerusakan', 'Status & solusi mesin') + takeFlash() + noMachines();
+  if (!mesinById(ui.sel.kerMachine)) ui.sel.kerMachine = db.Mesin[0]?.id;
+  const mid = ui.sel.kerMachine, m = mesinById(mid);
+  const F = ui.form.ker || { v: { status: m.conditionStatus === 'Dalam Perbaikan' ? 'Dalam Perbaikan' : 'Bermasalah', reportDate: today(), damageInfo: '', solution: '', photoName: '', photoSize: '' }, e: {} };
+  ui.form.ker = F;
+  const s = ui.saved.ker, invalid = Object.keys(F.e).length;
+  const logs = db.CatatKerusakanMesin.filter(k => k.machine_id === mid).sort((a, b) => b.reportDate.localeCompare(a.reportDate) || b.id - a.id);
+  const hist = `<div class="card"><h2>Riwayat status &amp; solusi — ${esc(m.machineName)}</h2>${logs.length ? table([{ t: 'Tanggal' }, { t: 'Status' }, { t: 'Masalah' }, { t: 'Solusi penanganan' }, { t: 'Petugas' }], logs.map(k => `<tr class="${s && s.id === k.id ? 'hl' : ''}"><td class="nw">${fmtD(k.reportDate)}</td><td>${esc(k.status || '—')}</td><td>${esc(k.damageInfo)}${k.photoName ? `<div class="small muted">Foto: ${esc(k.photoName)}</div>` : ''}</td><td style="color:var(--red)">${esc(k.solution)}</td><td>${esc(uname(k.recorded_by_user_id))}</td></tr>`)) : '<p class="muted small" style="margin:0">Belum ada riwayat untuk mesin ini. Log baru akan muncul setelah berhasil disimpan.</p>'}</div>`;
+  let main;
+  if (s && !invalid) {
+    const k = db.CatatKerusakanMesin.find(x => x.id === s.id);
+    main = alertBox({ type: 'ok', title: 'Log kerusakan berhasil disimpan', msg: `${m.machineName} · ${fmtD(k.reportDate)} · Status ${k.status}. Riwayat kerusakan dan solusi telah diperbarui.` }) +
+      `<div class="card"><div class="card-h"><h2>${esc(mfull(m.id))}</h2>${kerBadge(k.status)}</div><p class="small" style="margin:0">Status: ${esc(k.status)} · Dilaporkan: ${fmtD(k.reportDate)} · Petugas: ${esc(uname(k.recorded_by_user_id))}</p><p class="small muted" style="margin:6px 0 0">Log tersimpan. Lanjutkan tindak lanjut sesuai solusi penanganan yang tercatat.</p></div>` + hist +
+      `<div class="row"><button class="btn pri" id="kNew">Tambah log baru</button><button class="btn" id="kBack">Kembali ke daftar mesin</button></div>`;
+  } else {
+    const miss = [F.e.damageInfo && 'Deskripsi masalah', F.e.solution && 'Solusi penanganan', F.e.reportDate && 'Tanggal pelaporan'].filter(Boolean);
+    const kept = ['Deskripsi masalah', 'mesin', 'tanggal'].filter(x => !miss.map(y => y.toLowerCase()).some(y => y.includes(x.toLowerCase())));
+    main = (invalid ? alertBox({ type: 'bad', title: 'Data belum lengkap', msg: `${miss.join(' dan ')} wajib diisi. ${kept.length ? kept.join(', ').replace(/^./, c => c.toUpperCase()) + ' tetap dipertahankan.' : ''}` }) : '') +
+    `<form class="card" id="kForm" novalidate><h2>Tambah status — ${esc(m.machineName)}${m.machineModel ? ' / ' + esc(m.machineModel) : ''}</h2>
+      <div class="grid g2">
+        ${fld('Status', `<select class="inp" name="status">${opts(KER_STATUS, F.v.status)}</select>`)}
+        ${fld('Tanggal pelaporan', `<input class="inp ${F.e.reportDate ? 'err' : ''}" type="date" name="reportDate" value="${esc(F.v.reportDate)}" max="${today()}">`, F.e.reportDate, true)}
+        ${fld('Deskripsi masalah', `<textarea class="inp ${F.e.damageInfo ? 'err' : ''}" name="damageInfo" placeholder="contoh: tekanan coolant turun saat spindle berjalan">${esc(F.v.damageInfo)}</textarea>`, F.e.damageInfo, true)}
+        ${fld('Solusi penanganan', `<textarea class="inp ${F.e.solution ? 'err' : ''}" name="solution" placeholder="contoh: bersihkan filter dan nozzle, periksa pompa">${esc(F.v.solution)}</textarea>`, F.e.solution, true)}
+      </div>
+      <div class="mt">${fld('Foto bukti (opsional)', photoBox(F.v))}</div>
+      <div class="row mt"><button class="btn pri" type="submit">${invalid ? 'Simpan kembali' : 'Simpan log status'}</button><button class="btn" type="button" id="kCancel">Batal</button></div></form>` + hist;
+  }
+  return head('Status & riwayat / Catat kerusakan', 'Status & solusi mesin') + takeFlash() +
+    `<div class="split">${mlist(mid, 'km', x => ({ cls: condCls(x.conditionStatus), txt: x.machineModel || x.conditionStatus }))}<div>${main}</div></div>`;
+};
+VIEWS.kerusakan.mount = () => {
+  if (!db.Mesin.length) return;
+  $$('[data-km]').forEach(b => b.onclick = () => { ui.sel.kerMachine = +b.dataset.km; ui.form.ker = null; ui.saved.ker = null; render(); });
+  if ($('#kNew')) { $('#kNew').onclick = () => { ui.saved.ker = null; ui.form.ker = null; render(); }; $('#kBack').onclick = () => { ui.saved.ker = null; ui.form.ker = null; render(); window.scrollTo(0, 0); $('.mlist button.on')?.focus(); }; return; }
+  const F = ui.form.ker, form = $('#kForm');
+  bindPhoto(F, form);
+  $('#kCancel').onclick = () => { ui.form.ker = null; render(); };
+  form.onsubmit = e => {
+    e.preventDefault(); if (!guard('kerusakan')) return;
+    const f = e.target, v = { status: f.status.value, reportDate: f.reportDate.value, damageInfo: f.damageInfo.value.trim(), solution: f.solution.value.trim(), photoName: F.v.photoName || '', photoSize: F.v.photoSize || '' }, er = {};
+    if (!v.reportDate) er.reportDate = 'Tanggal pelaporan wajib diisi.';
+    if (!v.damageInfo) er.damageInfo = 'Deskripsi masalah wajib diisi.';
+    if (!v.solution) er.solution = 'Solusi penanganan wajib diisi.';
+    if (Object.keys(er).length) { ui.form.ker = { v, e: er }; render(); window.scrollTo(0, 0); return; }
+    const uid = me().id, id = nextId('CatatKerusakanMesin');
+    db.CatatKerusakanMesin.push({ id, machine_id: ui.sel.kerMachine, reportDate: v.reportDate, damageInfo: v.damageInfo, solution: v.solution, recorded_by_user_id: uid, status: v.status, photoName: v.photoName, photoSize: v.photoSize });
+    const m = mesinById(ui.sel.kerMachine), nc = kerToCond(v.status); if (m.conditionStatus !== nc) { m.conditionStatus = nc; m.updated_by_user_id = uid; }
+    save(); ui.form.ker = null; ui.saved.ker = { id }; render(); window.scrollTo(0, 0);
+  };
+};
+
+/* =====================================================================
+   13. INSTRUKSI PREVENTIVE (Kelola Preventive Maintenance) — viewSchedule,
+       getScheduleDetail, updateExecutionStatus, validateUpdate
+   ===================================================================== */
+function pmTabs(on) {
+  const T = { j: '<a class="tab ' + (on === 'j' ? 'on' : '') + '" href="#preventive">Jadwal &amp; pelaksanaan</a>', i: '<a class="tab ' + (on === 'i' ? 'on' : '') + '" href="#instruksi">Instruksi preventive</a>', o: '<a class="tab ' + (on === 'o' ? 'on' : '') + '" href="#oli">Penggunaan oli / coolant</a>' };
+  const order = on === 'o' ? ['o', 'i', 'j'] : on === 'i' ? ['i', 'j', 'o'] : ['j', 'i', 'o'];
+  return `<div class="tabs">${order.map(k => T[k]).join('')}</div>`;
+}
+const pmDone = p => (p.checklist || []).filter(Boolean).length;
+VIEWS.preventive = () => {
+  const F = ui.filt, T = today();
+  let list = db.KelolaPreventiveMaintenance.slice();
+  if (F.pmPeriode === 'minggu') list = list.filter(p => p.scheduledDate >= addDays(T, -7) && p.scheduledDate <= addDays(T, 7));
+  if (F.pmPeriode === 'bulan') list = list.filter(p => monthKey(p.scheduledDate) === monthKey(T));
+  if (F.pmPeriode === 'terlambat') list = list.filter(isLate);
+  if (F.pmMesin) list = list.filter(p => p.machine_id === +F.pmMesin);
+  if (F.pmStatus) list = list.filter(p => p.executionStatus === F.pmStatus);
+  list.sort((a, b) => (isLate(b) - isLate(a)) || a.scheduledDate.localeCompare(b.scheduledDate));
+  const wk = `${fmtD(addDays(T, -7)).slice(0, 5)}–${fmtD(addDays(T, 7))}`;
+  return head('Preventive / Jadwal & pelaksanaan', 'Jadwal preventive maintenance') + takeFlash() + pmTabs('j') +
+  `<div class="card"><div class="grid g3">
+    ${fld('Periode jadwal', `<select class="inp" id="pP">${opts([{ v: 'semua', l: 'Semua jadwal' }, { v: 'minggu', l: wk }, { v: 'bulan', l: `Bulan ini (${monthLabel(monthKey(T))})` }, { v: 'terlambat', l: 'Hanya yang terlambat' }], F.pmPeriode)}</select>`)}
+    ${fld('Mesin', `<select class="inp" id="pM">${opts(mesinOpts(), F.pmMesin, 'Semua mesin')}</select>`)}
+    ${fld('Status', `<select class="inp" id="pS">${opts(EXEC, F.pmStatus, 'Semua status')}</select>`)}
+  </div></div>
+  <div class="card"><div class="card-h"><h2>Daftar jadwal maintenance</h2><button class="btn pri" id="pmAdd">+ Tambah jadwal</button></div>
+  ${table([{ t: 'Tanggal' }, { t: 'Mesin' }, { t: 'Frekuensi' }, { t: 'Petugas' }, { t: 'Status' }, { t: 'Aksi' }], list.map(p => `<tr><td class="nw">${fmtD(p.scheduledDate)}</td><td>${esc(mdot(p.machine_id))}<div class="small muted">${esc(parseIns(p.instruction).title)}</div></td><td>${esc(p.frequency || '—')}</td><td>${esc(p.assignee || '—')}</td><td>${pmBadge(p)}</td><td class="nw"><button class="lnk" data-pmd="${p.id}">Lihat detail</button></td></tr>`), 'Tidak ada jadwal untuk filter ini.')}
+  <p class="small muted" style="margin:8px 0 0">${list.length} jadwal ditampilkan · ${db.KelolaPreventiveMaintenance.filter(isLate).length} terlambat (ditampilkan paling atas). Pilih “Lihat detail” untuk memeriksa dan memperbarui pelaksanaan.</p></div>`;
+};
+VIEWS.preventive.mount = () => {
+  $('#pmAdd').onclick = () => { ui.form.pmAdd = null; go('preventive-tambah'); };
+  [['#pP', 'pmPeriode'], ['#pM', 'pmMesin'], ['#pS', 'pmStatus']].forEach(([s, k]) => $(s).onchange = e => { ui.filt[k] = e.target.value; render(); });
+  $$('[data-pmd]').forEach(b => b.onclick = () => { ui.sel.pm = +b.dataset.pmd; ui.saved.pm = null; go('preventive-detail'); });
+};
+VIEWS['preventive-tambah'] = () => {
+  if (!db.Mesin.length) return head('Preventive / Jadwal & pelaksanaan', 'Tambah jadwal preventive') + takeFlash() + pmTabs('j') + noMachines();
+  const F = ui.form.pmAdd || { v: { machine_id: '', scheduledDate: today(), frequency: 'Mingguan', count: '4', assignee: uname(me().id), title: '', tasks: '' }, e: {} };
+  ui.form.pmAdd = F; const invalid = Object.keys(F.e).length;
+  return head('Preventive / Jadwal & pelaksanaan', 'Tambah jadwal preventive') + takeFlash() + pmTabs('j') +
+  (invalid ? alertBox({ type: 'bad', title: 'Data belum lengkap', msg: 'Periksa kolom yang ditandai lalu simpan kembali; isian lain tetap dipertahankan.' }) : '') +
+  `<form class="card" id="paForm" novalidate><h2>Jadwal &amp; instruksi baru</h2><p class="sub">Jadwal dapat dibuat berulang sesuai frekuensi, misalnya 4 jadwal mingguan sekaligus.</p>
+    <div class="grid g4">
+      ${fld('Mesin', `<select class="inp ${F.e.machine_id ? 'err' : ''}" name="machine_id">${opts(mesinOpts(), F.v.machine_id, '— Pilih mesin —')}</select>`, F.e.machine_id, true)}
+      ${fld('Tanggal jadwal pertama', `<input class="inp ${F.e.scheduledDate ? 'err' : ''}" type="date" name="scheduledDate" value="${esc(F.v.scheduledDate)}">`, F.e.scheduledDate, true)}
+      ${fld('Frekuensi', `<select class="inp" name="frequency">${opts(FREQ, F.v.frequency)}</select>`, null, true)}
+      ${fld('Jumlah jadwal', `<input class="inp ${F.e.count ? 'err' : ''}" name="count" inputmode="numeric" value="${esc(F.v.count)}">`, F.e.count, true, '1–12 jadwal')}
+    </div>
+    <div class="grid g2 mt">
+      ${fld('Judul instruksi', `<input class="inp ${F.e.title ? 'err' : ''}" name="title" value="${esc(F.v.title)}" placeholder="contoh: Cek kompresor dan buang air sisa" maxlength="80">`, F.e.title, true)}
+      ${fld('Petugas / penanggung jawab', `<input class="inp" name="assignee" value="${esc(F.v.assignee)}" maxlength="40">`)}
+    </div>
+    <div class="mt">${fld('Checklist tugas', `<textarea class="inp ${F.e.tasks ? 'err' : ''}" name="tasks" placeholder="Satu tugas per baris, contoh:&#10;Cek tekanan dan kondisi kompresor&#10;Buang air sisa pada tabung kompresor">${esc(F.v.tasks)}</textarea>`, F.e.tasks, true, 'Satu tugas per baris')}</div>
+    <div class="row mt"><button class="btn pri" type="submit">Simpan jadwal</button><a class="btn" href="#preventive">Batal</a></div></form>`;
+};
+VIEWS['preventive-tambah'].mount = () => {
+  const f = $('#paForm'); if (!f) return;
+  f.onsubmit = e => {
+    e.preventDefault(); if (!guard('pm')) return;
+    const v = { machine_id: f.machine_id.value, scheduledDate: f.scheduledDate.value, frequency: f.frequency.value, count: f.count.value.trim(), assignee: f.assignee.value.trim(), title: f.title.value.trim().replace(/[:;]/g, ' '), tasks: f.tasks.value }, er = {};
+    const tasks = v.tasks.split('\n').map(x => x.trim().replace(/;/g, ',')).filter(Boolean);
+    if (!v.machine_id) er.machine_id = 'Mesin wajib dipilih.';
+    if (!v.scheduledDate) er.scheduledDate = 'Tanggal jadwal wajib diisi.';
+    if (!isInt(v.count) || +v.count < 1 || +v.count > 12) er.count = 'Isi angka 1 sampai 12.';
+    if (!v.title) er.title = 'Judul instruksi wajib diisi.';
+    if (!tasks.length) er.tasks = 'Isi minimal satu tugas checklist.';
+    if (Object.keys(er).length) { ui.form.pmAdd = { v, e: er }; render(); window.scrollTo(0, 0); return; }
+    const n = +v.count, ins = `${v.title}: ${tasks.join('; ')}`; let id = nextId('KelolaPreventiveMaintenance');
+    for (let i = 0; i < n; i++) {
+      let d = v.scheduledDate;
+      if (v.frequency === 'Harian') d = addDays(d, i); else if (v.frequency === 'Mingguan') d = addDays(d, 7 * i);
+      else { const b = parseISO(v.scheduledDate), t = new Date(b.getFullYear(), b.getMonth() + i, 1), last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); t.setDate(Math.min(b.getDate(), last)); d = toISO(t); }
+      db.KelolaPreventiveMaintenance.push({ id: id++, machine_id: +v.machine_id, scheduledDate: d, instruction: ins, executionStatus: 'Terjadwal', updated_by_user_id: me().id, frequency: v.frequency, assignee: v.assignee, executionDate: '', executionNote: '', checklist: tasks.map(() => false) });
+    }
+    save(); ui.form.pmAdd = null; ui.filt.pmMesin = ''; ui.filt.pmStatus = ''; ui.filt.pmPeriode = 'semua';
+    flash('ok', 'Jadwal preventive berhasil disimpan', `${n} jadwal ${v.frequency.toLowerCase()} untuk ${mfull(+v.machine_id)} mulai ${fmtD(v.scheduledDate)} · ${v.title}.`);
+    go('preventive');
+  };
+};
+const pmSel = () => db.KelolaPreventiveMaintenance.find(p => p.id === ui.sel.pm);
+function pmCard(p) {
+  const m = mesinById(p.machine_id);
+  return `<div class="card"><div class="card-h"><div><h2 class="h-display" style="font-size:20px;margin-bottom:3px">${esc(mfull(p.machine_id))}</h2><span class="mono small muted">${pmCode(p)} · Nomor seri ${esc(m?.serialNumber || '—')}</span></div>${pmBadge(p)}</div>
+    <p class="small" style="margin:0">Jadwal: ${fmtD(p.scheduledDate)} &nbsp;|&nbsp; Frekuensi: ${esc(p.frequency || '—')} &nbsp;|&nbsp; Penanggung jawab: ${esc(p.assignee || '—')}${isLate(p) ? ` &nbsp;|&nbsp; <b style="color:var(--red)">Terlambat ${diffDays(today(), p.scheduledDate)} hari</b>` : ''}</p></div>`;
+}
+const chkList = (p, tasks) => tasks.map((t, i) => `<label class="chk"><input type="checkbox" disabled ${(p.checklist || [])[i] ? 'checked' : ''}> <span>${esc(t)}</span></label>`).join('');
+VIEWS['preventive-detail'] = () => {
+  const p = pmSel(); if (!p) { setTimeout(() => go('preventive')); return ''; }
+  const ins = parseIns(p.instruction), saved = ui.saved.pm; ui.saved.pm = null;
+  if (saved) {
+    return head('Preventive / Jadwal & pelaksanaan', 'Status pelaksanaan diperbarui') + takeFlash() + pmTabs('j') +
+    alertBox({ type: 'ok', title: 'Status berhasil diperbarui', msg: `${pmCode(p)} · ${mname(p.machine_id)} · Status ${p.executionStatus} · Diperbarui oleh ${uname(p.updated_by_user_id)} pada ${fmtDT(saved.at)}.` }) + pmCard(p) +
+    `<div class="card"><h2>Ringkasan pelaksanaan</h2><div class="grid g2">
+      <div><p style="margin:0 0 6px;font-weight:600">${esc(ins.title)}</p><div class="lbl">Checklist tugas</div>${chkList(p, ins.tasks)}<div class="small" style="color:var(--red)">${pmDone(p)} dari ${ins.tasks.length} tugas selesai.</div></div>
+      <div class="small"><p style="margin:0 0 6px">Tanggal: ${fmtD(p.executionDate)} · Petugas: ${esc(p.assignee || '—')}</p><p style="margin:0 0 6px">Status pelaksanaan: ${esc(p.executionStatus)}</p><p class="muted" style="margin:0">${esc(p.executionNote || 'Tidak ada catatan pelaksanaan.')}</p></div></div>
+      <div class="row mt"><a class="btn pri" href="#preventive">Kembali ke jadwal</a><button class="btn" id="pmDet">Lihat detail pelaksanaan</button></div></div>
+    <div class="card">${table([{ t: 'Jadwal' }, { t: 'Mesin' }, { t: 'Tanggal pelaksanaan' }, { t: 'Petugas' }, { t: 'Status' }], [`<tr><td class="mono small">${pmCode(p)}</td><td>${esc(mname(p.machine_id))}</td><td>${fmtD(p.executionDate)}</td><td>${esc(p.assignee || '—')}</td><td style="color:var(--red)">${esc(p.executionStatus)}</td></tr>`])}</div>`;
+  }
+  return head('Preventive / Jadwal & pelaksanaan', 'Detail jadwal preventive') + takeFlash() + pmTabs('j') + pmCard(p) +
+  `<div class="card"><h2>Instruksi maintenance</h2><p style="margin:0 0 4px;font-weight:600">${esc(ins.title)}</p><p class="small muted" style="margin:0 0 8px">${esc(ins.tasks.join('. '))}.</p>
+    <div class="lbl mt">Checklist tugas</div>${chkList(p, ins.tasks)}
+    <p class="small">Pelaksanaan: ${p.executionDate ? `${fmtD(p.executionDate)} oleh ${esc(p.assignee || '—')}` : 'Belum dicatat'} · Checklist: ${pmDone(p)} dari ${ins.tasks.length} tugas selesai</p>
+    ${p.executionNote ? `<p class="small muted">Catatan: ${esc(p.executionNote)}</p>` : ''}
+    <div class="row mt"><button class="btn pri" id="pmEd">Edit pelaksanaan</button><a class="btn" href="#preventive">Kembali ke jadwal</a></div></div>
+  <div class="card"><h2>Riwayat jadwal mesin ini</h2>${table([{ t: 'Kode' }, { t: 'Tanggal' }, { t: 'Instruksi' }, { t: 'Petugas' }, { t: 'Status' }], db.KelolaPreventiveMaintenance.filter(x => x.machine_id === p.machine_id && x.scheduledDate <= addDays(today(), 30)).sort((a, b) => b.scheduledDate.localeCompare(a.scheduledDate)).map(x => `<tr class="${x.id === p.id ? 'hl' : ''}"><td class="mono small nw">${pmCode(x)}</td><td class="nw">${fmtD(x.scheduledDate)}</td><td>${esc(parseIns(x.instruction).title)}</td><td>${esc(x.assignee || '—')}</td><td>${pmBadge(x)}</td></tr>`))}</div>`;
+};
+VIEWS['preventive-detail'].mount = () => { const b = $('#pmEd'); if (b) b.onclick = () => { ui.form.pm = null; go('preventive-edit'); }; const d = $('#pmDet'); if (d) d.onclick = () => render(); };
+VIEWS['preventive-edit'] = () => {
+  const p = pmSel(); if (!p) { setTimeout(() => go('preventive')); return ''; }
+  const ins = parseIns(p.instruction), m = mesinById(p.machine_id);
+  const F = ui.form.pm && ui.form.pm.id === p.id ? ui.form.pm : { id: p.id, v: { executionDate: p.executionDate || today(), assignee: p.assignee || uname(me().id), executionStatus: p.executionStatus, tasks: ins.tasks.map((_, i) => !!(p.checklist || [])[i]), executionNote: p.executionNote || '' }, e: {} };
+  ui.form.pm = F; const invalid = Object.keys(F.e).length;
+  const nDone = F.v.tasks.filter(Boolean).length;
+  return head('Preventive / Jadwal & pelaksanaan', 'Edit pelaksanaan preventive') + takeFlash() + pmTabs('j') +
+  (invalid ? alertBox({ type: 'bad', title: 'Data pelaksanaan belum lengkap', msg: `Data belum lengkap — ${Object.values(F.e).join(' ')} Perbaiki data lalu update status kembali.` }) : '') +
+  `<form class="card" id="pmForm" novalidate><h2>${esc(m.machineName)} — ${esc(ins.title)}</h2><p class="sub mono">${pmCode(p)} · ${esc(m.machineModel || '—')} · Jadwal ${fmtD(p.scheduledDate)} · ${esc(p.frequency || '—')}</p>
+    <div class="grid g3">
+      ${fld('Tanggal pelaksanaan', `<input class="inp ${F.e.executionDate ? 'err' : ''}" type="date" name="executionDate" value="${esc(F.v.executionDate)}" max="${today()}">`, F.e.executionDate, true)}
+      ${fld('Petugas', `<input class="inp ${F.e.assignee ? 'err' : ''}" name="assignee" value="${esc(F.v.assignee)}" maxlength="40">`, F.e.assignee)}
+      ${fld('Status pelaksanaan', `<select class="inp ${F.e.executionStatus ? 'err' : ''}" name="executionStatus">${opts(EXEC, F.v.executionStatus, '— Pilih status —')}</select>`, F.e.executionStatus, true)}
+    </div>
+    <div class="grid g2 mt">
+      <div class="fld"><label>Checklist tugas <span class="req">*</span></label>${ins.tasks.map((t, i) => `<label class="chk"><input type="checkbox" name="t${i}" ${F.v.tasks[i] ? 'checked' : ''}> <span>${esc(t)}</span></label>`).join('')}
+        <div class="${F.e.tasks ? 'ferr' : 'ferr'}" id="tCount">${F.e.tasks ? esc(F.e.tasks) : `${nDone} dari ${ins.tasks.length} tugas selesai.`}</div></div>
+      ${fld('Catatan pelaksanaan', `<textarea class="inp" name="executionNote" placeholder="contoh: tekanan kompresor 6 bar, air sisa sudah dibuang. Mesin siap digunakan." maxlength="300">${esc(F.v.executionNote)}</textarea>`)}
+    </div>
+    <div class="row mt"><button class="btn pri" type="submit">Update status pelaksanaan</button><button class="btn" type="button" id="pmCancel">Batal</button></div></form>`;
+};
+VIEWS['preventive-edit'].mount = () => {
+  const f = $('#pmForm'); if (!f) return;
+  const p = pmSel(), ins = parseIns(p.instruction);
+  const read = () => ({ executionDate: f.executionDate.value, assignee: f.assignee.value.trim(), executionStatus: f.executionStatus.value, tasks: ins.tasks.map((_, i) => f['t' + i].checked), executionNote: f.executionNote.value.trim() });
+  $$('input[type=checkbox]', f).forEach(c => c.onchange = () => { if (!ui.form.pm.e.tasks) $('#tCount').textContent = `${read().tasks.filter(Boolean).length} dari ${ins.tasks.length} tugas selesai.`; });
+  $('#pmCancel').onclick = () => { ui.form.pm = null; go('preventive-detail'); };
+  f.onsubmit = e => {
+    e.preventDefault(); if (!guard('pm')) return;
+    const v = read(), er = {};
+    if (!EXEC.includes(v.executionStatus)) er.executionStatus = 'Status pelaksanaan wajib dipilih.';
+    if (v.executionStatus === 'Selesai' && !v.executionDate) er.executionDate = 'Tanggal pelaksanaan wajib diisi.';
+    else if (v.executionDate && v.executionDate > today()) er.executionDate = 'Tanggal pelaksanaan tidak boleh melebihi hari ini.';
+    if (v.executionStatus === 'Selesai' && v.tasks.some(t => !t)) er.tasks = 'Selesaikan semua tugas sebelum memilih status Selesai.';
+    if (Object.keys(er).length) { ui.form.pm = { id: p.id, v, e: er }; render(); window.scrollTo(0, 0); return; }
+    Object.assign(p, { executionStatus: v.executionStatus, executionDate: v.executionStatus === 'Terjadwal' ? '' : v.executionDate, assignee: v.assignee, executionNote: v.executionNote, checklist: v.tasks, updated_by_user_id: me().id }); save();
+    ui.form.pm = null; ui.saved.pm = { at: new Date().toISOString() }; go('preventive-detail');
+  };
+};
+VIEWS.instruksi = () => {
+  const T = today();
+  const rows = db.Mesin.map(m => {
+    const next = db.KelolaPreventiveMaintenance.filter(p => p.machine_id === m.id && p.executionStatus !== 'Selesai').sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+    return next.map((p, i) => { const ins = parseIns(p.instruction); return `<tr><td class="nw">${i === 0 ? `<b>${esc(m.machineName)}</b><div class="small muted">${esc(m.machineModel || '')}</div>` : ''}</td><td class="nw">${fmtD(p.scheduledDate)}<div class="small muted">${esc(p.frequency || '')}</div></td><td><b>${esc(ins.title)}</b><ul style="margin:4px 0 0;padding-left:18px">${ins.tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ul></td><td>${esc(p.assignee || '—')}</td><td>${pmBadge(p)}</td></tr>`; }).join('');
+  });
+  return head('Preventive / Instruksi', 'Instruksi preventive') + takeFlash() + pmTabs('i') +
+  `<div class="card"><div class="card-h"><h2>Instruksi aktif per mesin</h2><span class="small muted">Pengganti papan tulis “Instruction Preventive” · per ${fmtD(T)}</span></div>
+  ${table([{ t: 'Mesin' }, { t: 'Jadwal' }, { t: 'Instruksi & checklist' }, { t: 'Petugas' }, { t: 'Status' }], rows.filter(Boolean), 'Tidak ada instruksi aktif.')}</div>`;
+};
+
+/* =====================================================================
+   14. PENGGUNAAN OLI / COOLANT (Kelola Data Oli/Coolant) — inputUsage,
+       validateUsage, getUsageRecap
+   ===================================================================== */
+function oliChart() {
+  const mu = monthlyUsage(), cur = monthKey(today()), est = estimate();
+  const months = [-5, -4, -3, -2, -1, 0].map(i => shiftMonth(cur, i));
+  const vals = months.map(k => mu[k] || { 'Oli slideway': 0, Coolant: 0 });
+  const max = Math.max(1, est.slideway, est.coolant, ...vals.flatMap(v => [v['Oli slideway'], v.Coolant]));
+  const bar = (v, cls, lbl) => `<div class="b ${cls}" style="height:${Math.max(1, v / max * 100).toFixed(1)}%" title="${esc(lbl)}: ${fmtNum(v)} L"><span>${fmtNum(v)}</span></div>`;
+  return `<div class="bars" role="img" aria-label="Grafik penggunaan oli slideway dan coolant per bulan">${months.map((k, i) => `<div class="m"><div class="pair">${bar(vals[i]['Oli slideway'], 's', 'Oli slideway ' + monthLabel(k))}${bar(vals[i].Coolant, 'c', 'Coolant ' + monthLabel(k))}</div></div>`).join('')}<div class="m"><div class="pair">${bar(est.slideway, 'est', 'Estimasi oli slideway')}${bar(est.coolant, 'est', 'Estimasi coolant')}</div></div></div>
+  <div class="bars-x">${months.map(k => `<span>${monthShort(k)}${k === cur ? '*' : ''}</span>`).join('')}<span>Est. ${monthShort(est.next)}</span></div>
+  <div class="legend"><span><i style="background:var(--ink-2)"></i>Oli slideway</span><span><i style="background:var(--red)"></i>Coolant</span><span><i style="border:1px dashed var(--muted)"></i>Estimasi bulan depan</span><span>* bulan berjalan (belum penuh)</span></div>`;
+}
+function oliRows() {
+  const F = ui.filt, T = today();
+  let rows = usageRows();
+  if (F.oliPeriode !== 'semua') { const st = addDays(T, -(+F.oliPeriode - 1)); rows = rows.filter(r => r.date >= st); }
+  if (F.oliMesin) rows = rows.filter(r => r.machine_id === +F.oliMesin);
+  if (F.oliJenis) rows = rows.filter(r => r.fluidType === F.oliJenis);
+  return rows;
+}
+function oliTable(rows, hlId) {
+  const shown = rows.slice(0, 120);
+  return table([{ t: 'Tanggal' }, { t: 'Mesin' }, { t: 'Jenis' }, { t: 'Volume', num: 1 }, { t: 'Sumber / catatan' }, { t: 'Petugas' }], shown.map(r => `<tr class="${hlId && r.ref && r.ref.id === hlId ? 'hl' : ''}"><td class="nw">${fmtD(r.date)}</td><td class="nw">${esc(mname(r.machine_id))}</td><td class="nw">${esc(r.fluidType)}</td><td class="num">${r.amount} L</td><td class="small">${esc(r.src)}</td><td style="color:var(--red)">${esc(uname(r.by))}</td></tr>`), 'Tidak ada data untuk filter ini.') +
+    `<p class="small muted" style="margin:8px 0 0">${rows.length > shown.length ? `${shown.length} dari ${rows.length} catatan terbaru ditampilkan. ` : ''}Data bersama dari checking harian ditampilkan satu kali di rekap. Bukan transaksi baru dan tidak dihitung ganda.</p>`;
+}
+VIEWS.oli = () => {
+  const F = ui.filt, T = today(), s = ui.saved.oli; ui.saved.oli = null;
+  const rows = oliRows();
+  const tot = f => rows.filter(r => r.fluidType === f).reduce((a, r) => a + r.amount, 0);
+  const est = estimate(), cm = monthlyUsage()[monthKey(T)] || { 'Oli slideway': 0, Coolant: 0 };
+  return head('Preventive / Penggunaan · bukan kedatangan', 'Data penggunaan oli dan coolant') + takeFlash() + pmTabs('o') +
+  (s ? alertBox({ type: 'ok', title: 'Penggunaan berhasil disimpan', msg: s.msg }) : '') +
+  `<div class="card"><div class="grid g3">
+    ${fld('Periode', `<select class="inp" id="oP">${opts([{ v: '7', l: `${fmtD(addDays(T, -6)).slice(0, 5)}–${fmtD(T)}` }, { v: '30', l: '30 hari terakhir' }, { v: '90', l: '90 hari terakhir' }, { v: 'semua', l: 'Semua periode' }], F.oliPeriode)}</select>`)}
+    ${fld('Mesin', `<select class="inp" id="oM">${opts(db.Mesin.map(x => ({ v: x.id, l: x.machineName })), F.oliMesin, 'Semua mesin')}</select>`)}
+    ${fld('Jenis', `<select class="inp" id="oJ">${opts(FLUID, F.oliJenis, 'Semua jenis')}</select>`)}
+  </div><div class="row mt"><button class="btn pri" id="oIn">Input penggunaan</button><button class="btn" id="oFil">Terapkan filter</button></div></div>
+  <div class="card"><div class="card-h"><h2>Riwayat penggunaan</h2><span class="small muted">Total: oli slideway <b>${fmtNum(tot('Oli slideway'))} L</b> · coolant <b>${fmtNum(tot('Coolant'))} L</b></span></div>${oliTable(rows, s && s.id)}</div>
+  <div class="card"><div class="card-h"><h2>Rekap &amp; estimasi kebutuhan</h2><span class="small muted">liter · semua mesin</span></div>
+    <div class="grid g4" style="margin-bottom:14px">
+      <div><div class="lbl">Oli slideway · ${esc(BULAN[+T.slice(5, 7) - 1])}</div><div class="h-display" style="font-size:26px">${fmtNum(cm['Oli slideway'])} L</div></div>
+      <div><div class="lbl">Coolant · ${esc(BULAN[+T.slice(5, 7) - 1])}</div><div class="h-display" style="font-size:26px">${fmtNum(cm.Coolant)} L</div></div>
+      <div><div class="lbl">Estimasi oli slideway · ${esc(monthShort(est.next))}</div><div class="h-display" style="font-size:26px">${est.slideway} L</div></div>
+      <div><div class="lbl">Estimasi coolant · ${esc(monthShort(est.next))}</div><div class="h-display" style="font-size:26px;color:var(--red)">${est.coolant} L</div></div>
+    </div>${oliChart()}
+    <p class="small muted" style="margin:10px 0 0">${esc(estNote(est))}</p></div>`;
+};
+VIEWS.oli.mount = () => {
+  $('#oFil').onclick = () => { ui.filt.oliPeriode = $('#oP').value; ui.filt.oliMesin = $('#oM').value; ui.filt.oliJenis = $('#oJ').value; render(); };
+  $('#oIn').onclick = () => { ui.form.oli = null; go('oli-input'); };
+};
+VIEWS['oli-input'] = () => {
+  if (!db.Mesin.length) return head('Preventive / Penggunaan · bukan kedatangan', 'Data penggunaan oli dan coolant') + takeFlash() + pmTabs('o') + noMachines();
+  const T = today();
+  const F = ui.form.oli || { v: { machine_id: '', usageDate: T, fluidType: '', amount: '', note: '' }, e: {} };
+  ui.form.oli = F; const invalid = Object.keys(F.e).length;
+  const lengkap = !F.e.machine_id && !F.e.usageDate && !F.e.fluidType && !(F.e.amount && F.e.amount.kind === 'kosong');
+  const lastChk = db.PengecekanHarian.filter(c => c.checkDate < (F.v.usageDate || T)).sort((a, b) => b.checkDate.localeCompare(a.checkDate))[0];
+  const errMsg = k => F.e[k] && (F.e[k].msg || F.e[k]);
+  return head('Preventive / Penggunaan · bukan kedatangan', 'Data penggunaan oli dan coolant') + takeFlash() + pmTabs('o') +
+  (invalid ? alertBox({ type: 'bad', title: lengkap ? 'Data penggunaan belum valid' : 'Data belum lengkap', msg: lengkap ? 'Volume harus berupa angka lebih dari 0 liter. Perbaiki volume lalu simpan kembali; mesin, tanggal, dan jenis tetap dipertahankan.' : 'Semua kolom bertanda * wajib diisi dan volume harus berupa angka (contoh: 2). Isian lain tetap dipertahankan.' }) : '') +
+  `<form class="card" id="oForm" novalidate><h2>Input penggunaan baru</h2>
+    <div class="grid g3">
+      ${fld('Mesin', `<select class="inp ${F.e.machine_id ? 'err' : ''}" name="machine_id">${opts(mesinOpts(), F.v.machine_id, '— Pilih mesin —')}</select>`, errMsg('machine_id'), true)}
+      ${fld('Tanggal penggunaan', `<input class="inp ${F.e.usageDate ? 'err' : ''}" type="date" name="usageDate" value="${esc(F.v.usageDate)}" max="${T}">`, errMsg('usageDate'), true)}
+      ${fld('Jenis oli / coolant', `<select class="inp ${F.e.fluidType ? 'err' : ''}" name="fluidType">${opts(FLUID, F.v.fluidType, '— Pilih jenis —')}</select>`, errMsg('fluidType'), true)}
+    </div>
+    <div class="grid g2 mt">
+      ${fld('Volume (L)', `<input class="inp ${F.e.amount ? 'err' : ''}" name="amount" inputmode="numeric" value="${esc(F.v.amount)}" placeholder="contoh: 2">`, errMsg('amount'), true)}
+      ${fld('Catatan', `<input class="inp" name="note" value="${esc(F.v.note)}" placeholder="contoh: top up coolant sebelum produksi shift pagi" maxlength="160">`)}
+    </div>
+    <div class="row mt"><button class="btn pri" type="submit">${invalid ? 'Simpan kembali' : 'Simpan penggunaan'}</button><button class="btn" type="button" id="oCancel">Batal</button></div>
+    <p class="small muted" style="margin:10px 0 0">Catatan baru untuk ${fmtD(F.v.usageDate || T)}${lastChk ? `, tidak mengulang transaksi checking harian ${fmtD(lastChk.checkDate)}` : ''}.</p></form>
+  <div class="card"><h2>Riwayat penggunaan</h2>${oliTable(oliRows().slice(0, 8))}</div>`;
+};
+VIEWS['oli-input'].mount = () => {
+  if (!db.Mesin.length) return;
+  $('#oCancel').onclick = () => { ui.form.oli = null; go('oli'); };
+  $('#oForm').onsubmit = e => {
+    e.preventDefault(); if (!guard('oli')) return;
+    const f = e.target, v = { machine_id: f.machine_id.value, usageDate: f.usageDate.value, fluidType: f.fluidType.value, amount: f.amount.value.trim(), note: f.note.value.trim() }, er = {};
+    if (!v.machine_id) er.machine_id = 'Mesin wajib dipilih.';
+    if (!v.usageDate) er.usageDate = 'Tanggal wajib diisi.'; else if (v.usageDate > today()) er.usageDate = 'Tanggal tidak boleh melebihi hari ini.';
+    if (!FLUID.includes(v.fluidType)) er.fluidType = 'Jenis wajib dipilih.';
+    if (v.amount === '') er.amount = { kind: 'kosong', msg: 'Volume wajib diisi.' };
+    else if (/^-\d/.test(v.amount) || v.amount === '0') er.amount = { kind: 'nilai', msg: 'Volume harus lebih dari 0 liter.' };
+    else if (!isInt(v.amount)) er.amount = { kind: 'kosong', msg: 'Volume harus berupa angka (contoh: 2).' };
+    if (Object.keys(er).length) { ui.form.oli = { v, e: er }; render(); window.scrollTo(0, 0); return; }
+    const id = nextId('KelolaDataOliCoolant');
+    db.KelolaDataOliCoolant.push({ id, machine_id: +v.machine_id, usageDate: v.usageDate, fluidType: v.fluidType, amount: +v.amount, recorded_by_user_id: me().id, note: v.note });
+    save(); ui.form.oli = null; ui.filt.oliPeriode = '30'; ui.filt.oliMesin = ''; ui.filt.oliJenis = '';
+    ui.saved.oli = { id, msg: `${fmtD(v.usageDate)} · ${mname(+v.machine_id)} · ${v.fluidType} ${v.amount} L · Dicatat oleh ${uname(me().id)}. Data terbaru sudah masuk ke daftar penggunaan.` };
+    go('oli');
+  };
+};
+
+/* =====================================================================
+   15. LIHAT LAPORAN — viewRecap, generateExcel, generatePdf, downloadFile
+   ===================================================================== */
+function period(p) {
+  const T = today(), cur = monthKey(T);
+  if (p === '7') return { start: addDays(T, -6), end: T, title: 'Laporan mingguan', lbl: '7 hari terakhir' };
+  if (p === '30') return { start: addDays(T, -29), end: T, title: 'Laporan 30 hari', lbl: '30 hari terakhir' };
+  if (p === 'bulan') return { start: cur + '-01', end: T, title: 'Laporan bulanan', lbl: `Bulan berjalan · ${monthLabel(cur)}` };
+  const pm = shiftMonth(cur, -1), [y, m] = pm.split('-').map(Number);
+  return { start: pm + '-01', end: `${pm}-${pad(new Date(y, m, 0).getDate())}`, title: 'Laporan bulanan', lbl: `Bulan lalu · ${monthLabel(pm)}` };
+}
+function buildReport() {
+  const P = period(ui.rep.period), inP = d => d >= P.start && d <= P.end;
+  const days = diffDays(P.end, P.start) + 1;
+  const use = usageRows().filter(r => inP(r.date));
+  const chk = db.PengecekanHarian.filter(c => inP(c.checkDate));
+  const dmg = db.CatatKerusakanMesin.filter(k => inP(k.reportDate)).sort((a, b) => b.reportDate.localeCompare(a.reportDate));
+  const pms = db.KelolaPreventiveMaintenance.filter(p => inP(p.scheduledDate)).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
+  const ring = db.Mesin.map(m => {
+    const u = use.filter(r => r.machine_id === m.id);
+    const nChk = new Set(chk.filter(c => c.machine_id === m.id).map(c => c.checkDate)).size;
+    const ds = u.map(r => r.date).sort(), src = [...new Set(u.map(r => r.src.startsWith('Data bersama') ? 'Checking harian' : 'Penggunaan baru'))].join(' + ');
+    return { mesin: mdot(m.id), status: m.conditionStatus, topup: ds.length ? (ds[0] === ds[ds.length - 1] ? fmtD(ds[0]) : `${fmtD(ds[0]).slice(0, 5)}–${fmtD(ds[ds.length - 1])}`) : '-', sumber: src || '-', checking: nChk, kepatuhan: Math.round(nChk / days * 100), slideway: u.filter(r => r.fluidType === 'Oli slideway').reduce((a, r) => a + r.amount, 0), coolant: u.filter(r => r.fluidType === 'Coolant').reduce((a, r) => a + r.amount, 0), kerusakan: dmg.filter(k => k.machine_id === m.id).length, pmSelesai: pms.filter(p => p.machine_id === m.id && p.executionStatus === 'Selesai').length, pmTotal: pms.filter(p => p.machine_id === m.id).length };
+  });
+  const bermasalah = db.Mesin.filter(m => m.conditionStatus === 'Bermasalah' || m.conditionStatus === 'Dalam Perbaikan').map(m => ({ mesin: mdot(m.id), status: m.conditionStatus, terakhir: db.CatatKerusakanMesin.filter(k => k.machine_id === m.id).sort((a, b) => b.reportDate.localeCompare(a.reportDate))[0] }));
+  const tot = { slideway: ring.reduce((a, r) => a + r.slideway, 0), coolant: ring.reduce((a, r) => a + r.coolant, 0), checking: ring.reduce((a, r) => a + r.checking, 0), expected: db.Mesin.filter(m => m.conditionStatus !== 'Tidak Aktif').length * days };
+  return { P, days, use, chk: chk.sort((a, b) => a.checkDate.localeCompare(b.checkDate) || a.machine_id - b.machine_id), dmg, pms, ring, bermasalah, tot };
+}
+const repBase = P => { const a = parseISO(P.start), b = parseISO(P.end); return `Laporan_Mikron_Presisi_Indonesia_${pad(a.getDate())}-${BLN[a.getMonth()]}_${pad(b.getDate())}-${BLN[b.getMonth()]}_${b.getFullYear()}`; };
+const repTables = R => ({
+  ringkasan: { head: ['Mesin', 'Coolant (L)', 'Slideway (L)', 'Tanggal top up', 'Sumber data', 'Status', 'Hari dicek', 'Kepatuhan (%)', 'Kerusakan', 'PM selesai/total'], rows: R.ring.map(r => [r.mesin, r.coolant, r.slideway, r.topup, r.sumber, r.status, r.checking, r.kepatuhan, r.kerusakan, `${r.pmSelesai}/${r.pmTotal}`]) },
+  bermasalah: { head: ['Mesin', 'Status', 'Tanggal kerusakan terakhir', 'Masalah', 'Solusi'], rows: R.bermasalah.map(b => [b.mesin, b.status, b.terakhir ? fmtD(b.terakhir.reportDate) : '-', b.terakhir ? b.terakhir.damageInfo : '-', b.terakhir ? b.terakhir.solution : '-']) },
+  kerusakan: { head: ['Tanggal', 'Mesin', 'Status', 'Masalah', 'Solusi penanganan', 'Petugas'], rows: R.dmg.map(k => [fmtD(k.reportDate), mname(k.machine_id), k.status || '-', k.damageInfo, k.solution, uname(k.recorded_by_user_id)]) },
+  oli: { head: ['Tanggal', 'Mesin', 'Jenis', 'Volume (L)', 'Sumber', 'Petugas'], rows: R.use.map(r => [fmtD(r.date), mname(r.machine_id), r.fluidType, r.amount, r.src, uname(r.by)]) },
+  pm: { head: ['Kode', 'Tanggal jadwal', 'Mesin', 'Instruksi', 'Frekuensi', 'Petugas', 'Tgl pelaksanaan', 'Status'], rows: R.pms.map(p => [pmCode(p), fmtD(p.scheduledDate), mname(p.machine_id), parseIns(p.instruction).title, p.frequency || '-', p.assignee || '-', p.executionDate ? fmtD(p.executionDate) : '-', (isLate(p) ? 'Terlambat - ' : '') + p.executionStatus]) }
+});
+function makeExcel(R) {
+  if (!window.XLSX) throw new Error('Library SheetJS (Excel) belum termuat.');
+  const T = repTables(R), wb = XLSX.utils.book_new();
+  const info = [['PT Mikron Presisi Indonesia — Rekap Preventive Maintenance Mesin CNC'], ['Periode', `${fmtD(R.P.start)} s/d ${fmtD(R.P.end)} (${R.P.lbl})`], ['Dibuat', `${fmtDT(new Date().toISOString())} oleh ${me().username}`], [], ['Total oli slideway (L)', R.tot.slideway], ['Total coolant (L)', R.tot.coolant], ['Kepatuhan checking (%)', R.tot.expected ? Math.round(R.tot.checking / R.tot.expected * 100) : 0], ['Mesin bermasalah', R.bermasalah.length], [], T.ringkasan.head, ...T.ringkasan.rows];
+  const add = (name, aoa, w) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = w.map(x => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, name); };
+  add('Ringkasan', info, [26, 12, 13, 18, 30, 16, 11, 14, 11, 16]);
+  add('Mesin Bermasalah', [T.bermasalah.head, ...T.bermasalah.rows], [10, 16, 22, 50, 50]);
+  add('Kerusakan', [T.kerusakan.head, ...T.kerusakan.rows], [12, 10, 18, 50, 50, 14]);
+  add('Checking Harian', [['Tanggal', 'Mesin', 'Oli slideway (L)', 'Coolant (L)', 'Catatan', 'Foto bukti', 'Petugas'], ...R.chk.map(c => [fmtD(c.checkDate), mname(c.machine_id), c.slidewayOilLevel, c.coolantLevel, c.note || '', c.photoName || '', uname(c.recorded_by_user_id)])], [12, 10, 15, 12, 40, 30, 14]);
+  add('Oli-Coolant', [T.oli.head, ...T.oli.rows], [12, 10, 14, 11, 30, 14]);
+  add('Preventive', [T.pm.head, ...T.pm.rows], [16, 14, 10, 40, 11, 12, 15, 24]);
+  const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  return new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function makePdf(R) {
+  if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('Library jsPDF belum termuat.');
+  const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  if (typeof doc.autoTable !== 'function') throw new Error('Plugin jsPDF-AutoTable belum termuat.');
+  const T = repTables(R), red = [201, 24, 40];
+  doc.setFillColor(28, 25, 23); doc.rect(0, 0, 297, 4, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(`PT MIKRON PRESISI INDONESIA — ${R.P.title.toUpperCase()}`, 14, 15);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
+  doc.text(`Preventive Maintenance Mesin CNC · Periode ${fmtD(R.P.start)} s/d ${fmtD(R.P.end)} · Dibuat ${fmtDT(new Date().toISOString())} oleh ${me().username}`, 14, 21);
+  doc.text(`Total oli slideway ${R.tot.slideway} L · Total coolant ${R.tot.coolant} L · Kepatuhan checking ${R.tot.expected ? Math.round(R.tot.checking / R.tot.expected * 100) : 0}% · Mesin bermasalah ${R.bermasalah.length}`, 14, 26);
+  let y = 31;
+  const sec = (title, t) => {
+    if (y > 180) { doc.addPage(); y = 15; }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(title, 14, y + 4);
+    doc.autoTable({ startY: y + 6, head: [t.head], body: t.rows.length ? t.rows : [[{ content: 'Tidak ada data pada periode ini.', colSpan: t.head.length }]], theme: 'grid', styles: { fontSize: 8, cellPadding: 1.6 }, headStyles: { fillColor: red, textColor: 255 }, margin: { left: 14, right: 14 } });
+    y = doc.lastAutoTable.finalY + 6;
+  };
+  sec('Ringkasan per mesin', T.ringkasan); sec('Mesin bermasalah', T.bermasalah); sec('Log kerusakan pada periode', T.kerusakan); sec('Preventive maintenance pada periode', T.pm); sec('Penggunaan oli / coolant', T.oli);
+  const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`Halaman ${i} dari ${n} · Sistem pencatatan & monitoring, tidak terintegrasi sensor mesin`, 14, 203); doc.setTextColor(0); }
+  return { blob: doc.output('blob'), pages: n };
+}
+let downloadsNS = null;
+async function deliverFile(name, blob) {
+  if (downloadsNS) {
+    try { await downloadsNS.save({ filename: name, data: blob }); return { ok: true }; }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return { ok: false, msg: 'Unduhan dibatalkan oleh pengguna.' };
+      if (c === 'rate_limited') return { ok: false, msg: 'Masih ada konfirmasi unduhan yang terbuka. Tunggu sebentar lalu coba lagi.' };
+      return { ok: false, blocked: true, msg: 'Lingkungan hosting tidak mengizinkan unduhan file.' };
+    }
+  }
+  try {
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return { ok: true, maybe: true };
+  } catch (e) { return { ok: false, blocked: true, msg: 'Browser memblokir unduhan file.' }; }
+}
+const kb = b => `${Math.max(1, Math.round(b.size / 1024))} KB`;
+VIEWS.laporan = () => {
+  const R = buildReport(), Rp = ui.rep, T = repTables(R), files = Object.values(Rp.files).filter(f => f.period === Rp.period);
+  const pct = R.tot.expected ? Math.round(R.tot.checking / R.tot.expected * 100) : 0;
+  const tbl = t => table(t.head.map((h, i) => ({ t: h, num: typeof t.rows[0]?.[i] === 'number' })), t.rows.map(r => `<tr>${r.map(c => `<td class="${typeof c === 'number' ? 'num' : ''}">${esc(c)}</td>`).join('')}</tr>`), 'Tidak ada data pada periode ini.');
+  const hist = db.LihatLaporan.slice().sort((a, b) => b.generatedAt.localeCompare(a.generatedAt)).slice(0, 8);
+  return head(files.length ? 'Rekap otomatis / Hasil generate' : 'Rekap otomatis / Lihat laporan', R.P.title) + takeFlash() +
+  (Rp.msg ? alertBox(Rp.msg) : '') +
+  `<div class="card no-print"><div class="grid g3" style="align-items:end">
+    ${fld('Periode laporan', `<select class="inp" id="rP">${opts([{ v: '7', l: 'Mingguan · 7 hari terakhir' }, { v: '30', l: '30 hari terakhir' }, { v: 'bulan', l: 'Bulan berjalan' }, { v: 'bulanlalu', l: 'Bulan lalu' }], Rp.period)}</select>`)}
+    <div class="row" style="grid-column:span 2"><button class="btn pri" id="gX">Generate file Excel</button><button class="btn pri" id="gP">Generate file PDF</button><button class="btn" id="prt">Cetak / Simpan sebagai PDF</button></div>
+  </div><p class="small muted" style="margin:10px 0 0">Rekap di bawah tampil otomatis tanpa membuat file. File hanya dibuat setelah tombol generate ditekan. Jika unduhan diblokir oleh lingkungan hosting, gunakan “Cetak / Simpan sebagai PDF”.</p></div>
+  ${files.length ? `<div class="card no-print"><h2>Hasil generate laporan</h2><p class="sub mono">Periode: ${fmtD(R.P.start)} – ${fmtD(R.P.end)} · Semua mesin</p>
+    ${files.map(f => `<div class="file"><div class="ft">${f.format === 'PDF' ? 'PDF' : 'XLSX'}</div><div class="fi"><b>${esc(f.name)}</b><span>${esc(f.size)}${f.pages ? ` · ${f.pages} halaman` : ' · 6 lembar kerja'} · Dibuat ${fmtDT(f.generatedAt)} · ${esc(f.by)}</span><span>${f.downloadedAt ? `Diunduh · ${fmtDT(f.downloadedAt)}` : 'Siap diunduh'}</span></div><button class="btn ${f.downloadedAt ? '' : 'pri'}" data-dl="${f.format}">${f.downloadedAt ? 'Unduh ulang' : 'Unduh file'}</button></div>`).join('')}</div>` : ''}
+  <div class="print-only"><h2 style="font-family:Oswald,sans-serif;margin:0">PT Mikron Presisi Indonesia — ${esc(R.P.title.toUpperCase())}</h2><p style="margin:2px 0 12px;font-size:12px">Periode ${fmtD(R.P.start)} s/d ${fmtD(R.P.end)} · dicetak oleh ${esc(me().username)} · ${fmtDT(new Date().toISOString())}</p></div>
+  <div class="grid g4" style="margin-bottom:16px">
+    <div class="kpi"><div class="lbl">Periode</div><div class="v" style="font-size:20px">${fmtD(R.P.start).slice(0, 5)} – ${fmtD(R.P.end)}</div><div class="d">${esc(R.P.lbl)} · ${R.days} hari</div></div>
+    <div class="kpi"><div class="lbl">Kepatuhan checking</div><div class="v">${pct}<small>%</small></div><div class="d">${R.tot.checking} dari ${R.tot.expected} hari-mesin</div></div>
+    <div class="kpi"><div class="lbl">Oli slideway / coolant</div><div class="v">${R.tot.slideway}<small> L</small> / ${R.tot.coolant}<small> L</small></div><div class="d">${R.use.length} catatan penggunaan</div></div>
+    <div class="kpi ${R.bermasalah.length ? 'alertk' : ''}"><div class="lbl">Mesin bermasalah</div><div class="v">${R.bermasalah.length}</div><div class="d">${R.dmg.length} log kerusakan pada periode</div></div>
+  </div>
+  <div class="card"><h2>Ringkasan data dalam laporan</h2>${tbl(T.ringkasan)}<p class="small muted" style="margin:8px 0 0">Volume berasal dari top up saat checking harian dan input penggunaan baru. Data bersama tidak dihitung ganda.</p></div>
+  ${files.length ? `<div class="row no-print" style="margin-bottom:16px"><button class="btn pri" id="rBack">Kembali ke laporan</button><button class="btn" id="rRegen">Generate ulang</button></div>` : ''}
+  <div class="card"><h2>Mesin bermasalah</h2>${tbl(T.bermasalah)}</div>
+  <div class="card"><h2>Preventive maintenance pada periode</h2>${tbl(T.pm)}</div>
+  <div class="card"><h2>Log kerusakan pada periode</h2>${tbl(T.kerusakan)}</div>
+  <div class="card no-print"><h2>Riwayat pembuatan laporan</h2>${table([{ t: 'ID' }, { t: 'Format' }, { t: 'Waktu dibuat' }, { t: 'Dibuat oleh' }], hist.map(l => `<tr><td class="mono small">${l.id}</td><td>${esc(l.format)}</td><td>${fmtDT(l.generatedAt)}</td><td>${esc(uname(l.generated_by_user_id))}</td></tr>`), 'Belum ada laporan dibuat.')}</div>`;
+};
+VIEWS.laporan.mount = () => {
+  const Rp = ui.rep;
+  $('#rP').onchange = e => { Rp.period = e.target.value; Rp.msg = null; render(); };
+  const gen = fmt => {
+    if (!guard('laporan')) return;
+    const R = buildReport();
+    try {
+      let blob, pages = 0;
+      if (fmt === 'Excel') blob = makeExcel(R); else ({ blob, pages } = makePdf(R));
+      const at = new Date().toISOString();
+      db.LihatLaporan.push({ id: nextId('LihatLaporan'), format: fmt === 'Excel' ? 'Excel' : 'PDF', generatedAt: at, generated_by_user_id: me().id }); save();
+      Rp.files[fmt === 'Excel' ? 'Excel' : 'PDF'] = { format: fmt === 'Excel' ? 'Excel' : 'PDF', name: `${repBase(R.P)}.${fmt === 'Excel' ? 'xlsx' : 'pdf'}`, blob, size: kb(blob), pages, generatedAt: at, by: me().username, period: Rp.period, downloadedAt: null };
+      Rp.msg = { type: 'ok', title: 'File laporan siap diunduh', msg: `Generate selesai untuk periode ${fmtD(R.P.start)} – ${fmtD(R.P.end)}. Tekan “Unduh file” untuk mengunduh.` };
+    } catch (err) {
+      Rp.msg = { type: 'bad', title: 'File gagal dibuat', msg: `${err.message} Periksa koneksi internet lalu muat ulang halaman, atau gunakan tombol “Cetak / Simpan sebagai PDF”.` };
+    }
+    render(); window.scrollTo(0, 0);
+  };
+  const rb = $('#rBack'); if (rb) rb.onclick = () => { Object.keys(Rp.files).forEach(k => { if (Rp.files[k].period === Rp.period) delete Rp.files[k]; }); Rp.msg = null; render(); window.scrollTo(0, 0); };
+  const rg = $('#rRegen'); if (rg) rg.onclick = () => { const fmts = Object.values(Rp.files).filter(f => f.period === Rp.period).map(f => f.format); fmts.forEach(f => gen(f)); };
+  $('#gX').onclick = () => gen('Excel');
+  $('#gP').onclick = () => gen('PDF');
+  $('#prt').onclick = () => {
+    let ok = true; try { window.print(); } catch (e) { ok = false; }
+    Rp.msg = { type: ok ? 'info' : 'warn', title: 'Cetak / simpan sebagai PDF', msg: 'Jika dialog cetak tidak muncul, lingkungan hosting memblokir pencetakan. Buka file HTML ini langsung di browser (Chrome/Edge), lalu tekan Ctrl+P → “Simpan sebagai PDF”.' };
+    render();
+  };
+  $$('[data-dl]').forEach(b => b.onclick = async () => {
+    const f = Rp.files[b.dataset.dl]; if (!f) return;
+    b.disabled = true;
+    const res = await deliverFile(f.name, f.blob);
+    if (res.ok) { f.downloadedAt = new Date().toISOString(); Rp.msg = { type: 'ok', title: 'Laporan berhasil diunduh', msg: `${f.name} telah diunduh. Periode laporan ${fmtD(period(f.period).start)} – ${fmtD(period(f.period).end)}.` }; }
+    else Rp.msg = { type: res.blocked ? 'warn' : 'bad', title: res.blocked ? 'Unduhan diblokir' : 'Unduhan belum berhasil', msg: res.msg + (res.blocked ? ' Gunakan tombol “Cetak / Simpan sebagai PDF”, atau buka file HTML ini langsung di browser.' : '') };
+    render(); window.scrollTo(0, 0);
+  });
+};
+
+/* =====================================================================
+   16. KELOLA AKUN — addAccount, deleteAccount
+   ===================================================================== */
+VIEWS.akun = () => {
+  const F = ui.form.akun || { v: { nama: '', username: '', kataSandi: '', peran: '' }, e: {} };
+  ui.form.akun = F; const invalid = Object.keys(F.e).length;
+  return head('Admin / Kelola akun', 'Kelola akun') + takeFlash() +
+  (invalid ? alertBox({ type: 'bad', title: 'Data akun belum lengkap', msg: 'Periksa kolom yang ditandai lalu simpan kembali.' }) : '') +
+  `<div class="grid g2" style="align-items:start">
+  <form class="card" id="aForm" novalidate autocomplete="off"><h2>Tambah akun</h2>
+    ${fld('Nama', `<input class="inp ${F.e.nama ? 'err' : ''}" name="nama" value="${esc(F.v.nama)}" maxlength="40" placeholder="contoh: Rama">`, F.e.nama, true, 'Ditampilkan sebagai petugas pada pencatatan')}
+    <div class="mt">${fld('Username', `<input class="inp ${F.e.username ? 'err' : ''}" name="username" value="${esc(F.v.username)}" maxlength="30">`, F.e.username, true, 'Huruf kecil, angka, titik atau garis bawah')}</div>
+    <div class="mt">${fld('Kata sandi', `<input class="inp ${F.e.kataSandi ? 'err' : ''}" name="kataSandi" type="password" value="${esc(F.v.kataSandi)}">`, F.e.kataSandi, true, 'Minimal 6 karakter')}</div>
+    <div class="mt">${fld('Peran', `<select class="inp ${F.e.peran ? 'err' : ''}" name="peran">${opts(Object.values(ROLE), F.v.peran, '— Pilih peran —')}</select>`, F.e.peran, true)}</div>
+    <div class="row mt"><button class="btn pri" type="submit">Simpan akun</button><button class="btn" type="button" id="aReset">Kosongkan</button></div></form>
+  <div class="card"><h2>Daftar akun</h2>${table([{ t: 'Nama' }, { t: 'Username' }, { t: 'Peran' }, { t: 'Aksi' }], db.AkunPengguna.map(a => `<tr><td><b>${esc(a.nama || '—')}</b></td><td class="mono small">${esc(a.username)}${a.id === me().id ? ' <span class="badge b-grey b-plain">Anda</span>' : ''}</td><td>${esc(a.peran)}</td><td>${a.id === me().id ? '<span class="small muted">—</span>' : `<button class="lnk" data-del="${a.id}">Hapus</button>`}</td></tr>`))}
+  <p class="small muted" style="margin:8px 0 0">Akun yang sedang dipakai tidak dapat dihapus. Minimal satu akun Tim Maintenance harus tersisa.</p></div></div>`;
+};
+VIEWS.akun.mount = () => {
+  $('#aReset').onclick = () => { ui.form.akun = null; render(); };
+  $('#aForm').onsubmit = e => {
+    e.preventDefault(); if (!guard('akun')) return;
+    const f = e.target, v = { nama: f.nama.value.trim(), username: f.username.value.trim().toLowerCase(), kataSandi: f.kataSandi.value, peran: f.peran.value }, er = {};
+    if (!v.nama) er.nama = 'Nama wajib diisi.';
+    if (!v.username) er.username = 'Username wajib diisi.'; else if (!/^[a-z0-9._]{3,30}$/.test(v.username)) er.username = 'Gunakan 3–30 karakter: huruf kecil, angka, titik atau garis bawah.'; else if (db.AkunPengguna.some(a => a.username === v.username)) er.username = 'Username sudah terdaftar.';
+    if (!v.kataSandi) er.kataSandi = 'Kata sandi wajib diisi.'; else if (v.kataSandi.length < 6) er.kataSandi = 'Kata sandi minimal 6 karakter.';
+    if (!Object.values(ROLE).includes(v.peran)) er.peran = 'Peran wajib dipilih.';
+    if (Object.keys(er).length) { ui.form.akun = { v: { ...v, kataSandi: '' }, e: er }; render(); return; }
+    if (Api.on) {
+      Api.call('POST', 'akun', v).then(j => {
+        db.AkunPengguna = j.users; Store.set(KEY_DB, JSON.stringify(db)); ui.form.akun = null;
+        flash('ok', 'Akun berhasil ditambahkan', `${v.nama} (${v.username}) · ${v.peran}. Akun dapat langsung digunakan untuk login.`); render(); window.scrollTo(0, 0);
+      }).catch(e => {
+        if (['nama', 'username', 'kataSandi', 'peran'].includes(e.field)) { ui.form.akun = { v: { ...v, kataSandi: '' }, e: { [e.field]: e.message } }; }
+        else flash('bad', 'Akun belum tersimpan', e.message);
+        render();
+      });
+      return;
+    }
+    db.AkunPengguna.push({ id: nextId('AkunPengguna'), ...v }); save(); ui.form.akun = null;
+    flash('ok', 'Akun berhasil ditambahkan', `${v.nama} (${v.username}) · ${v.peran}. Akun dapat langsung digunakan untuk login.`); render(); window.scrollTo(0, 0);
+  };
+  $$('[data-del]').forEach(b => b.onclick = () => {
+    const a = userById(+b.dataset.del); if (!a) return;
+    if (a.peran === ROLE.TM && db.AkunPengguna.filter(x => x.peran === ROLE.TM).length <= 1) { flash('bad', 'Akun tidak dapat dihapus', 'Minimal satu akun Tim Maintenance harus tersisa.'); render(); return; }
+    confirmModal('Hapus akun?', `Akun “${a.username}” (${a.peran}) akan dihapus dan tidak dapat login lagi. Catatan yang pernah dibuat akun ini tetap tersimpan.`, 'Hapus akun', () => {
+      if (!guard('akun')) return;
+      if (Api.on) {
+        Api.call('DELETE', 'akun?id=' + a.id).then(j => {
+          db.AkunPengguna = j.users; Store.set(KEY_DB, JSON.stringify(db));
+          flash('ok', 'Akun berhasil dihapus', `${a.username} tidak lagi memiliki akses ke sistem.`); render();
+        }).catch(e => { flash('bad', 'Akun tidak dapat dihapus', e.message); render(); });
+        return;
+      }
+      db.AkunPengguna = db.AkunPengguna.filter(x => x.id !== a.id); save();
+      flash('ok', 'Akun berhasil dihapus', `${a.username} tidak lagi memiliki akses ke sistem.`); render();
+    });
+  });
+};
+
+/* =====================================================================
+   17. BOOT
+   ===================================================================== */
+async function boot() {
+  Store.init();
+  const th = await Store.get(KEY_THEME);
+  setTheme(th === 'dark' || th === 'light' ? th : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  let raw = await Store.get(KEY_DB);
+  try { db = raw ? JSON.parse(raw) : null; } catch (e) { db = null; }
+  const tables = ['AkunPengguna', 'Mesin', 'PengecekanHarian', 'KelolaDataOliCoolant', 'CatatKerusakanMesin', 'KelolaPreventiveMaintenance', 'LihatLaporan'];
+  await Api.detect();
+  const bad = !db || !tables.every(t => Array.isArray(db[t]));
+  if (Api.on) {
+    // Mode server: tidak ada kata sandi di browser; akun & data dimuat setelah login.
+    if (bad) db = emptyData();
+    db.AkunPengguna = db.AkunPengguna.filter(a => !('kataSandi' in a));
+    let s = null; try { s = JSON.parse(await Store.get(KEY_SES) || 'null'); } catch (e) {}
+    if (s && s.token) {
+      Api.token = s.token;
+      try { const j = await Api.call('GET', 'me'); db.AkunPengguna = j.users; session = { userId: j.user.id, token: s.token }; }
+      catch (e) { if (e.code === 'unauthenticated') { Api.token = null; await Store.del(KEY_SES); } else if (userById(s.userId)) session = s; }
+    }
+  } else {
+    if (bad || !db.AkunPengguna.length) { db = emptyData(); await save(); }
+    try { const s = JSON.parse(await Store.get(KEY_SES) || 'null'); if (s && userById(s.userId)) session = s; } catch (e) {}
+  }
+  window.addEventListener('hashchange', () => { ui.navOpen = false; if (ui.rep.msg && curRoute() !== 'laporan') ui.rep.msg = null; render(); window.scrollTo(0, 0); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.modal) { ui.modal = null; renderModal(); } });
+  render();
+  Sync.start();
+  try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(n => { downloadsNS = n; }).catch(() => {}); } catch (e) {}
+}
+boot();
+}
+</script>
+</body>
+</html>

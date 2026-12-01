@@ -1,0 +1,17 @@
+{
+  "name": "mikron-preventive-maintenance",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Website preventive maintenance mesin CNC PT Mikron Presisi Indonesia (Vercel + Neon)",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev:test": "node tests/dev-server.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0"
+  }
+}
