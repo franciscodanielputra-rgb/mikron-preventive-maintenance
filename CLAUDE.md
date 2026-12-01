@@ -16,6 +16,7 @@ File ini adalah spesifikasi lengkap proyek. Claude Code: baca seluruh file ini s
 Website digitalisasi preventive maintenance mesin CNC, dibangun dari laporan capstone "Perancangan Sistem Digitalisasi Preventive Maintenance Mesin CNC Berbasis Website di PT Mikron Presisi Indonesia" (74 halaman).
 
 - Versi saat ini: **versi 4** (01/12/2026) — hosting GitHub + Vercel + Neon Postgres, login di server (kata sandi di-hash). Mode artifact Claude dan mode file lokal tetap berjalan.
+- Website live (Vercel, region sin1, Neon Singapura): https://mikron-preventive-maintenance.vercel.app — repo: https://github.com/franciscodanielputra-rgb/mikron-preventive-maintenance (push ke `main` = deploy otomatis).
 - Versi 3 yang dipublikasikan di Claude: https://claude.ai/artifact/G4wu2YjrZyCpjakUu5jUbC
 - Pengguna: 3 aktor — Tim Maintenance, Operator Mesin, Manager Produksi.
 - Semua skenario black box di laporan (TM-1..29, OP-1..10, MP-1..12) lulus uji otomatis penuh di versi 2. Versi 3 diuji ulang dengan `tests/acceptance.py` (alur utama tiap peran, data kosong, sinkron, HP 360 px) dan lulus.
